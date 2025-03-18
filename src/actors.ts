@@ -33,4 +33,10 @@ function make_actor(p: Position): Actor {
     return actor;
 }
 
-export {Actor, make_actor};
+function sendMessage(actor: Actor, m: Message): Actor
+{
+    actor.send(m);
+    return actor;
+}
+
+export {Actor, make_actor, sendMessage};

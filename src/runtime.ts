@@ -1,21 +1,24 @@
-import {Actor} from "./actors.js"
-
-
-
-
-
-
-
-
-
-
+import { Actor,make_actor } from "#src/actors.js"
+import { Message } from "#src/message.js"
 
 
 type Runtime= {
-    w: World
-
+    w: World;
 }
 
-function initRunTime(): Runtime {
 
+
+
+interface World {
+    player: Actor;
+    ennemies: Actor[];
+}
+
+
+
+
+
+
+export {
+    World,
 }
