@@ -9,7 +9,7 @@ type Actor = {
     actions: {
         [key: string]: (a: Actor, ...rest: any) => Actor;  // The actions that the actor will respond to
     };
-    update: (act: Actor) => Actor;                            // Handles the actor list of messages
+    update:(actor : Actor) => Actor;                            // Handles the actor list of messages
     // and returns a new updated actor with an empty mailbox
 }
 
@@ -20,7 +20,7 @@ function make_actor(p: Position): Actor {
     function send(m: Message) {
         mailbox.push(m);
     }
-    function update(): Actor {
+    function update(actor: Actor): Actor {
         let newActor = { ...actor };
         while (mailbox.length > 0) {
             const m = mailbox.shift()!;//récupère le message le plus ancien
@@ -28,7 +28,7 @@ function make_actor(p: Position): Actor {
                 newActor = newActor.actions[m.key](newActor, ...m.params);
             }
         }
-        return { ...newActor, mailbox: [] };//retourne l'acteur mis à jour
+        return newActor;//retourne l'acteur mis à jour
     }
     const move = (a: Actor, dx: Position): Actor => {
         return { ...a, location: position_add(a.location, dx) };
@@ -47,7 +47,7 @@ function make_actor(p: Position): Actor {
 function sendMessage(actor: Actor, m: Message): Actor
 {
     actor.send(m);
-    return actor;
+    return actor.update(actor);
 }
 
 function addMessage(actor: Actor, message: Message): Actor{
