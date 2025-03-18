@@ -4,7 +4,8 @@ import {Message} from "#src/message.js"
 
 type Actor = {
     location: Position;                                  // Returns the actor location (x,y)
-    send: (m: Message) => void;                             // Send a message to an actor
+    send: (m: Message) => void;                            // Send a message to an actor
+    mailbox: Message[];                                   // The list of messages that the actor has received
     actions: {
         [key: string]: (a: Actor, ...rest: any) => Actor;  // The actions that the actor will respond to
     };
@@ -17,11 +18,10 @@ type Actor = {
 function make_actor(p: Position): Actor {
     function send(m: Message) {
         if (m.key in actor.actions) {
-            actor.actions[m.key](actor, ...m.params);
+            update(actor.actions[m.key](actor, ...m.params));
         }
-        update();
     }
-    function update(): Actor {
+    function update(actor : Actor): Actor {
         return actor;
     }
     const move = (a: Actor, dx: Position): Actor => {
@@ -30,7 +30,8 @@ function make_actor(p: Position): Actor {
     const actor: Actor = {
         location: p,
         send,
-        actions: { move },
+        mailbox: [],
+        actions: { "move" : move },
         update
     };
     return actor;
@@ -43,4 +44,21 @@ function sendMessage(actor: Actor, m: Message): Actor
     return actor;
 }
 
+<<<<<<< HEAD
 export {Actor, make_actor, sendMessage};
+=======
+
+
+function addMessage(actor: Actor, message: Message): Actor{
+   return {
+    location : actor.location,
+    send: actor.send,
+    mailbox: [...actor.mailbox, message],
+    actions: {...actor.actions},
+    update: actor.update
+   } 
+}
+
+
+export {Actor, make_actor, sendMessage, addMessage};
+>>>>>>> refs/remotes/origin/master
