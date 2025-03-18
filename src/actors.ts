@@ -50,15 +50,4 @@ function sendMessage(actor: Actor, m: Message): Actor
     return actor.update(actor);
 }
 
-function addMessage(actor: Actor, message: Message): Actor{
-   return {
-    location : actor.location,
-    send: actor.send,
-    mailbox: [...actor.mailbox, message],
-    actions: {...actor.actions},
-    update: actor.update
-   } 
-}
-
-
-export {Actor, make_actor, sendMessage, addMessage};
+export {Actor, make_actor, sendMessage};
