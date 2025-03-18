@@ -1,5 +1,4 @@
-import { Actor, sendMessage, addMessage } from "#src/actors.js"
-import { Message } from "#src/message.js"
+import { Actor, sendMessage} from "#src/actors.js";
 
 
 
@@ -13,18 +12,18 @@ interface World {
     ennemies: Actor[];
 }
 
-function tickActors(world: World, message: Message, destination: string): World {
-    if(destination === 'player'){
-        addMessage(world.player, message);
-        // world.player.send
-        // world.player.update();
-    }else{
-        world.ennemies.map((el) => addMessage(el, message));
-    }
+function tickEnnemies(world: World): World {
+    const newWorld: World = {
+        player: world.player,
+        ennemies: world.ennemies.map((el) => el.actions["move"](el, {x: 0, y: -1})),
+    };    
+    return newWorld;
 }
 
 
 
 export {
     World,
-}
+    Runtime,
+    tickEnnemies,
+};
