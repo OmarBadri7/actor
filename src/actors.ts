@@ -28,7 +28,6 @@ function make_actor(p: Position): Actor {
                 newActor = newActor.actions[m.key](newActor, ...m.params);
             }
         }
-        return { ...newActor };//retourne l'acteur mis à jour
         return newActor;//retourne l'acteur mis à jour
     }
     const move = (a: Actor, dx: Position): Actor => {
