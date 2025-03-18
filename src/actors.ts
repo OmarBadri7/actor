@@ -16,7 +16,10 @@ type Actor = {
 //create an actor at a given position
 function make_actor(p: Position): Actor {
     function send(m: Message) {
-        console.log(`Message reçu : ${m.key}`, m.params);
+        if (m.key in actor.actions) {
+            actor.actions[m.key](actor, ...m.params);
+        }
+        update();
     }
     function update(): Actor {
         return actor;
@@ -36,6 +39,7 @@ function make_actor(p: Position): Actor {
 function sendMessage(actor: Actor, m: Message): Actor
 {
     actor.send(m);
+
     return actor;
 }
 
