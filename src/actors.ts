@@ -18,11 +18,10 @@ type Actor = {
 function make_actor(p: Position): Actor {
     function send(m: Message) {
         if (m.key in actor.actions) {
-            actor.actions[m.key](actor, ...m.params);
+            update(actor.actions[m.key](actor, ...m.params));
         }
-        update();
     }
-    function update(): Actor {
+    function update(actor : Actor): Actor {
         return actor;
     }
     const move = (a: Actor, dx: Position): Actor => {
@@ -32,7 +31,7 @@ function make_actor(p: Position): Actor {
         location: p,
         send,
         mailbox: [],
-        actions: { move },
+        actions: { "move" : move },
         update
     };
     return actor;
