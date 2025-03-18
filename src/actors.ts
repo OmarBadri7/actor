@@ -16,31 +16,37 @@ type Actor = {
 
 //create an actor at a given position
 function make_actor(p: Position): Actor {
+    let mailbox: Message[] = [];
     function send(m: Message) {
-        if (m.key in actor.actions) {
-            update(actor.actions[m.key](actor, ...m.params));
-        }
+        mailbox.push(m);
     }
-    function update(actor : Actor): Actor {
-        return actor;
+    function update(): Actor {
+        let newActor = { ...actor };
+        while (mailbox.length > 0) {
+            const m = mailbox.shift()!;//récupère le message le plus ancien
+            if (m.key in newActor.actions) {
+                newActor = newActor.actions[m.key](newActor, ...m.params);
+            }
+        }
+        return { ...newActor, mailbox: [] };//retourne l'acteur mis à jour
     }
     const move = (a: Actor, dx: Position): Actor => {
-        return make_actor(position_add(a.location, dx));
+        return { ...a, location: position_add(a.location, dx) };
     };
     const actor: Actor = {
         location: p,
+        mailbox,
         send,
-        mailbox: [],
-        actions: { "move" : move },
+        actions: { move },
         update
     };
+
     return actor;
 }
 
 function sendMessage(actor: Actor, m: Message): Actor
 {
     actor.send(m);
-
     return actor;
 }
 
