@@ -5,7 +5,7 @@ import {Message} from "../src/message.js"
 
 describe('Stack test suite', () => {
 
-    test("Raise an error if positions aren't added up", () => {
+    test("Raises an error if positions aren't added up", () => {
         const initialPosition: Position = { x: 0, y: 0 };
         let actor = make_actor(initialPosition);
         let m: Message = {key: "move", params: [{x: 1, y: 1}]};
