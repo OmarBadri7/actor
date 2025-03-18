@@ -50,6 +50,9 @@ function sendMessage(actor: Actor, m: Message): Actor
     return actor;
 }
 
+<<<<<<< HEAD
+export {Actor, make_actor, sendMessage};
+=======
 
 
 function addMessage(actor: Actor, message: Message): Actor{
@@ -64,3 +67,4 @@ function addMessage(actor: Actor, message: Message): Actor{
 
 
 export {Actor, make_actor, sendMessage, addMessage};
+>>>>>>> refs/remotes/origin/master
