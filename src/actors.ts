@@ -32,3 +32,5 @@ function make_actor(p: Position): Actor {
     };
     return actor;
 }
+
+export {Actor, make_actor};
