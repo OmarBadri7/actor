@@ -1,8 +1,8 @@
-type message = {
+type Message = {
     key : "move" | "collide" | "tick";
     params : any[];
 };
 
 export {
-    message
+    Message
 };

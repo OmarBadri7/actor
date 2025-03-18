@@ -1,26 +1,34 @@
-import {position} from "#src/position.js"
-import {message} from "#src/message.js"
+import {Position, position_add} from "#src/position.js"
+import {Message} from "#src/message.js"
 
 
-type actor = {
-    location: position;                                  // Returns the actor location (x,y)
-    send: (m: message) => void;                             // Send a message to an actor
+type Actor = {
+    location: Position;                                  // Returns the actor location (x,y)
+    send: (m: Message) => void;                             // Send a message to an actor
     actions: {
-        [key: string]: (a: actor, ...rest: any) => actor;  // The actions that the actor will respond to
+        [key: string]: (a: Actor, ...rest: any) => Actor;  // The actions that the actor will respond to
     };
-    update: (act: actor) => actor;                            // Handles the actor list of messages
+    update: (act: Actor) => Actor;                            // Handles the actor list of messages
     // and returns a new updated actor with an empty mailbox
 }
 
-function make_actor(p: position): actor {
-    let actor = {
-        location: p,
-        actions: {},
-        send: sendNothing();
-        update: something;
 
+//create an actor at a given position
+function make_actor(p: Position): Actor {
+    function send(m: Message) {
+        console.log(`Message reçu : ${m.key}`, m.params);
+    }
+    function update(): Actor {
+        return actor;
+    }
+    const move = (a: Actor, dx: Position): Actor => {
+        return make_actor(position_add(a.location, dx));
     };
-    let move = (a:actor, dx: position): actor => make_actor(position_add(a.position, dx));
-    actor.actions.move = move;
+    const actor: Actor = {
+        location: p,
+        send,
+        actions: { move },
+        update
+    };
     return actor;
 }
