@@ -4,7 +4,8 @@ import {Message} from "#src/message.js"
 
 type Actor = {
     location: Position;                                  // Returns the actor location (x,y)
-    send: (m: Message) => void;                             // Send a message to an actor
+    send: (m: Message) => void;                            // Send a message to an actor
+    mailbox: Message[];                                   // The list of messages that the actor has received
     actions: {
         [key: string]: (a: Actor, ...rest: any) => Actor;  // The actions that the actor will respond to
     };
@@ -15,21 +16,31 @@ type Actor = {
 
 //create an actor at a given position
 function make_actor(p: Position): Actor {
+    let mailbox: Message[] = [];
     function send(m: Message) {
-        console.log(`Message reçu : ${m.key}`, m.params);
+        mailbox.push(m);
     }
     function update(): Actor {
-        return actor;
+        let newActor = { ...actor };
+        while (mailbox.length > 0) {
+            const m = mailbox.shift()!;//récupère le message le plus ancien
+            if (m.key in newActor.actions) {
+                newActor = newActor.actions[m.key](newActor, ...m.params);
+            }
+        }
+        return { ...newActor, mailbox: [] };//retourne l'acteur mis à jour
     }
     const move = (a: Actor, dx: Position): Actor => {
-        return make_actor(position_add(a.location, dx));
+        return { ...a, location: position_add(a.location, dx) };
     };
     const actor: Actor = {
         location: p,
+        mailbox,
         send,
         actions: { move },
         update
     };
+
     return actor;
 }
 
@@ -39,4 +50,15 @@ function sendMessage(actor: Actor, m: Message): Actor
     return actor;
 }
 
-export {Actor, make_actor, sendMessage};
+function addMessage(actor: Actor, message: Message): Actor{
+   return {
+    location : actor.location,
+    send: actor.send,
+    mailbox: [...actor.mailbox, message],
+    actions: {...actor.actions},
+    update: actor.update
+   } 
+}
+
+
+export {Actor, make_actor, sendMessage, addMessage};
