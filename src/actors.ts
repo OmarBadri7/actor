@@ -1,5 +1,5 @@
-import {Position, position_add} from "#src/position.js"
-import {Message} from "#src/message.js"
+import {Position, position_add} from "#src/position.js";
+import {Message} from "#src/message.js";
 
 
 type Actor = {
@@ -16,7 +16,7 @@ type Actor = {
 
 //create an actor at a given position
 function make_actor(p: Position): Actor {
-    let mailbox: Message[] = [];
+    const mailbox: Message[] = [];
     function send(m: Message) {
         mailbox.push(m);
     }

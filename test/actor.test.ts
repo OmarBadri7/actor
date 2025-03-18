@@ -1,6 +1,6 @@
-import {Position, position_add} from "../src/position.js"
-import {Actor, make_actor, sendMessage} from "../src/actors.js"
-import {Message} from "../src/message.js"
+import {Position, position_add} from "../src/position.js";
+import {Actor, make_actor, sendMessage} from "../src/actors.js";
+import {Message} from "../src/message.js";
 
 
 describe('Stack test suite', () => {
@@ -8,7 +8,7 @@ describe('Stack test suite', () => {
     test("Raise an error if positions aren't added up", () => {
         const initialPosition: Position = { x: 0, y: 0 };
         let actor = make_actor(initialPosition);
-        let m: Message = {key: "move", params: [{x: 1, y: 1}]};
+        const m: Message = {key: "move", params: [{x: 1, y: 1}]};
         actor = sendMessage(actor, m);
         const expected: Position = { x: 1, y: 1 };
 
