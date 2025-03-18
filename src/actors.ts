@@ -37,7 +37,7 @@ function make_actor(p: Position): Actor {
         location: p,
         mailbox,
         send,
-        actions: { move },
+        actions: { "move" : move },
         update
     };
 
