@@ -4,7 +4,8 @@ import {Message} from "#src/message.js"
 
 type Actor = {
     location: Position;                                  // Returns the actor location (x,y)
-    send: (m: Message) => void;                             // Send a message to an actor
+    send: (m: Message) => void;                            // Send a message to an actor
+    mailbox: Message[];                                   // The list of messages that the actor has received
     actions: {
         [key: string]: (a: Actor, ...rest: any) => Actor;  // The actions that the actor will respond to
     };
@@ -30,6 +31,7 @@ function make_actor(p: Position): Actor {
     const actor: Actor = {
         location: p,
         send,
+        mailbox: [],
         actions: { move },
         update
     };
