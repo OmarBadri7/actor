@@ -1,4 +1,4 @@
-import { Actor, sendMessage} from "#src/actors.js";
+import { Actor } from "#src/actors.js";
 
 
 
@@ -15,7 +15,9 @@ interface World {
 function tickEnnemies(world: World): World {
     const newWorld: World = {
         player: world.player,
-        ennemies: world.ennemies.map((el) => el.actions["move"](el, {x: 0, y: -1})),
+        ennemies: world.ennemies
+        .map((el) => el.actions["move"](el, {x: 0, y: -1}))
+        .filter((el) => el !== null)
     };    
     return newWorld;
 }
