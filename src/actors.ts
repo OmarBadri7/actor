@@ -18,8 +18,8 @@ type Actor = {
 
 function make_actor(p: Position): Actor {
     const mailbox: Message[] = [];
-    let health = 100;
-    let lastMessageIndex = 0;
+    const health = 100;
+    const lastMessageIndex = 0;
 
     // function send(m: Message) {
     //     mailbox.push(m);
