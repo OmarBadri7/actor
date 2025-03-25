@@ -19,14 +19,17 @@ type World = {
     sendMessageToAll: (message: Message) => void;
     tick: () => void;
     logState: () => void;
+    queueNewActor: (actor: Actor) => void;
 }
 
 
 
-function createWorld(): World{
-    let actors : Actor[] = [];
+function createWorld(): World {
+    let actors: Actor[] = [];
+    let newActorsQueue: Actor[] = []; // File d'attente pour les nouveaux acteurs
+
     return {
-        actors, 
+        actors,
 
         addActor: (actor: Actor) => {
             actors.push(actor);
@@ -41,15 +44,20 @@ function createWorld(): World{
         },
 
         sendMessageToAll: (message: Message) => {
-            actors.forEach((actor : Actor) => actor.mailbox.push(message));
+            actors.forEach((actor: Actor) => actor.mailbox.push(message));
         },
 
         tick: () => {
             console.log("=== Tick ===");
-            actors.forEach((actor) => actor.mailbox.push({ key: "tick", params: []}));
+            actors.forEach((actor) => actor.mailbox.push({ key: "tick", params: [] }));
             actors = actors
-                .map((actor) => actor.update(actor))
-                .filter((actor) => actor.health > 0);
+            .map((actor) => actor.update(actor))
+            .filter((actor) => actor.health > 0);
+
+            // Ajouter les nouveaux acteurs à la fin du tick
+            actors = actors.concat(newActorsQueue);
+            newActorsQueue = []; // Réinitialiser la file d'attente
+
             console.log("=== Fin du Tick ===");
         },
 
@@ -58,19 +66,24 @@ function createWorld(): World{
             actors.forEach(actor => {
                 console.log(`Actor at (${actor.location.x}, ${actor.location.y}) | Health: ${actor.health}`);
             });
+        },
+
+        queueNewActor: (actor: Actor) => {
+            newActorsQueue.push(actor);
         }
     };
 }
 
+
 /* 
     les tirs se feront forcémment verticallement
-Dans un 1er temps, il vont de bas en haut (c'est le player)
-
 */
-function shootProjectiles(actor: Actor){
-    const newLocation: Position = {x: actor.location.x, y: actor.location.y + 1};
-    return make_actor(newLocation);
+function shootProjectiles(world: World, actor: Actor): void {
+    const newLocation: Position = { x: actor.location.x, y: actor.location.y + 1 };
+    const projectile = make_actor(newLocation);
+    world.queueNewActor(projectile);
 }
+
 
 
 
