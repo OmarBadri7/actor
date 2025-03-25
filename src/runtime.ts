@@ -12,7 +12,7 @@ type Runtime= {
 type World = {
     player: Actor;
     enemies: (Actor | null)[];
-    //projectiles : Actor[];
+    projectiles : Actor[];
     addActor: (world : World, actor: Actor) => World;
     removeActor: (world: World, actor: Actor) => World;
     sendMessageToParticular: (world: World, actor: Actor, message: Message) => World;
@@ -24,87 +24,114 @@ type World = {
 
 
 
-function createWorld(): World{
-    let enemies : (Actor | null)[] = [];
-    let player: Actor = make_actor({x: 0, y: 0}, "player");
+function createWorld(): World {
+    let enemies: (Actor | null)[] = [];
+    let projectiles: Actor[] = [];
+    let player: Actor = make_actor({ x: 0, y: 0 }, "player");
+
     return {
         player: player,
-        enemies: enemies, 
+        enemies: enemies,
+        projectiles: projectiles,
 
         addActor: (world: World, actor: Actor): World => {
-            return {
-                ...world,
-                enemies: [...world.enemies, actor]
-            };
+            if (actor.type === "enemy") {
+                return {
+                    ...world,
+                    enemies: [...world.enemies, actor]
+                };
+            } else if (actor.type === "projectile") {
+                return {
+                    ...world,
+                    projectiles: [...world.projectiles, actor]
+                };
+            }
+            return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
         },
 
         removeActor: (world: World, actor: Actor): World => {
             return {
                 ...world,
-                enemies: world.enemies.filter((el) => el !== actor) // Filtrage sans mutation
+                enemies: world.enemies.filter((el) => el !== actor),
+                projectiles: world.projectiles.filter((el) => el !== actor)
             };
         },
 
         sendMessageToParticular: (world: World, target: Actor, message: Message): World => {
             return {
                 ...world,
-                player: target === world.player 
-                    ? { ...world.player, mailbox: [...world.player.mailbox, message] }
-                    : world.player,
+
+                player: target === world.player
+                        ? { ...world.player, mailbox: [...world.player.mailbox, message] }
+                        : world.player,
                 enemies: world.enemies.map(actor => 
-                    actor !== null && actor === target
-                        ? { ...actor, mailbox: [...actor.mailbox, message] } 
-                        : actor
-                )
-            };   
+                                            actor !== null && actor === target
+                                            ? { ...actor, mailbox: [...actor.mailbox, message] }
+                                            : actor
+                                            ),
+                projectiles: world.projectiles.map(actor =>
+                                                    actor === target
+                                                    ? { ...actor, mailbox: [...actor.mailbox, message] }
+                                                    : actor
+                                                    )
+            };
         },
 
         sendMessageToAll: (world: World, message: Message): World => {
             return {
                 ...world,
                 player: { ...world.player, mailbox: [...world.player.mailbox, message] },
-                enemies: world.enemies.map(enemy => 
-                    enemy !== null ? { ...enemy, mailbox: [...enemy.mailbox, message] } : null),
+                enemies: world.enemies.map(enemy =>
+                                            enemy !== null 
+                                            ? { ...enemy, mailbox: [...enemy.mailbox, message] } 
+                                            : null
+                                          ),
+                projectiles: world.projectiles.map(projectile =>
+                                                    ({ ...projectile, mailbox: [...projectile.mailbox, message] })
+                                                  )
             };
         },
 
-        tick: (world: World) : World => {
+        tick: (world: World): World => {
             console.log("=== Tick ===");
 
-            // Envoyer un message "tick" à chaque acteur avant la mise à jour
-            const updatedPlayer = world.player.update({ 
-                ...world.player, 
-                mailbox: [...world.player.mailbox, { key: "tick", params: [] }] 
+            const updatedPlayer = world.player.update({
+                ...world.player,
+                mailbox: [...world.player.mailbox, { key: "tick", params: [] }]
             });
 
             const updatedEnemies = world.enemies
-                .map(actor =>
-                    actor !== null 
-                    ? actor.update({ 
-                        ...actor, 
-                        mailbox: [...actor.mailbox, { key: "tick", params: [] }] 
-                    })
-                    : null
+            .map(actor =>
+                 actor !== null
+                 ? actor.update({
+                         ...actor,
+                         mailbox: [...actor.mailbox, { key: "tick", params: [] }]
+                         })
+                 : null
                 )
-                .filter(actor => actor !== null) as Actor[]; // Filtrer les acteurs morts
+                .filter(actor => actor !== null) as Actor[];
+
+
+            const updatedProjectiles = world.projectiles
+            .map(actor =>
+                 actor.update({
+                     ...actor,
+                     mailbox: [...actor.mailbox, { key: "tick", params: [] }]
+                     })
+                );
 
             console.log("=== Fin du Tick ===");
 
             return {
                 ...world,
                 player: updatedPlayer,
-                enemies: updatedEnemies
+                enemies: updatedEnemies,
+                projectiles: updatedProjectiles
             };
         },
-        
-        // logState: (world: World) => {
-        //     console.log("État du monde:");
-        //     enemies.forEach(actor => {
-        //         console.log(`Actor at (${actor.location.x}, ${actor.location.y}) | Health: ${actor.health}`);
-        //     });
-        // }
     };
 }
+
 
 
 /* 
