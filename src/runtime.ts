@@ -76,7 +76,7 @@ function createWorld(): World {
 
 
 /* 
-    les tirs se feront forcémment verticallement
+    les tirs se feront forcémment en vertical
 */
 function shootProjectiles(world: World, actor: Actor): void {
     const newLocation: Position = { x: actor.location.x, y: actor.location.y + 1 };
