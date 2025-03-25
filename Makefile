@@ -7,7 +7,7 @@ eslint:
 	npx eslint src test
 
 test:
-	NODE_OPTIONS="$$NODE_OPTIONS --experimental-vm-modules" npx jest -c jest.config.ts
+	NODE_OPTIONS="$$NODE_OPTIONS --experimental-vm-modules" npx jest --coverage -c jest.config.ts
 
 run:
 	echo "Run one game"
