@@ -1,5 +1,7 @@
-import {Position, position_add} from "#src/position.js";
+import {Position, position_add, makePosition} from "#src/position.js";
 import {Message} from "#src/message.js";
+
+
 
 
 type Actor = {
@@ -14,6 +16,20 @@ type Actor = {
     };
     update:(actor : Actor) => Actor;                            // Handles the actor list of messages
     // and returns a new updated actor with an empty mailbox
+}
+
+
+
+function makeEmptyActor(): Actor{
+    return {
+        health: 0,
+        location: makePosition(0, 0), // Position de base
+        send: (_a, _m) => { /* ne fait rien */ },
+        mailbox: [],
+        lastMessageIndex: -1, // ou 0 si tu veux dire "aucun message lu"
+        actions: {},
+        update: (actor) => ({ ...actor, mailbox: [] }) // retourne l'acteur sans messages
+      };
 }
 
 
@@ -85,7 +101,6 @@ function make_actor(p: Position, type: string): Actor {
 
     return actor;
 }
-
 
 
 
