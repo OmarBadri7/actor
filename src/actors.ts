@@ -29,19 +29,24 @@ function make_actor(p: Position): Actor {
         target.mailbox.push(m);  // ajoute le message à la mailbox du destinataire
     }
 
-    function update(actor: Actor): Actor {
-        let newActor = { ...actor };
-
-        for (let i = newActor.lastMessageIndex; i < newActor.mailbox.length; i++) {
-            const m = newActor.mailbox[i];  // lire le message sans l'enlever
-            if (m.key in newActor.actions) {
-                const result = newActor.actions[m.key](newActor, ...m.params);
-                if (result === null) return newActor;  // acteur détruit
-                newActor = result;
+    function update(actor: Actor): Actor{
+        function processMessages(actor: Actor, index: number): Actor{   // besoin d'une fonction interne car index est comme un accumulateur
+            if (index >= actor.mailbox.length){
+                return {...actor, lastMessageIndex: actor.mailbox.length - 1};
             }
-        }
 
-        return { ...newActor, lastMessageIndex: newActor.mailbox.length-1 };
+            const m = actor.mailbox[index];
+
+            if (!(m.key in actor.actions)){
+                return processMessages(actor, index + 1);
+            }
+
+            const result = actor.actions[m.key](actor, ...m.params);
+            if (result === null) return actor;      // acteur détruit
+            return processMessages(result, index + 1);
+
+        }
+        return processMessages(actor, actor.lastMessageIndex);
     }
 
 
