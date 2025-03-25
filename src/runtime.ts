@@ -1,4 +1,6 @@
-import { Actor } from "#src/actors.js";
+import { Actor, make_actor } from "#src/actors.js";
+import { Position } from "./position";
+import { Message } from "#src/message.js";
 
 
 
@@ -7,25 +9,168 @@ type Runtime= {
     world: World;
 }
 
-interface World {
+type World = {
     player: Actor;
-    ennemies: Actor[];
+    enemies: (Actor | null)[];
+    projectiles : Actor[];
+    addActor: (world : World, actor: Actor) => World;
+    removeActor: (world: World, actor: Actor) => World;
+    sendMessageToParticular: (world: World, actor: Actor, message: Message) => World;
+    sendMessageToAll: (world: World, message: Message) => World;
+    detectCollision: (world: World) => World;
+    tick: (world: World) => World;
+    //queueNewActor : (actor: Actor) => void;
+    //logState: (world: World) => void;
 }
 
-function tickEnnemies(world: World): World {
-    const newWorld: World = {
-        player: world.player,
-        ennemies: world.ennemies
-        .map((el) => el.actions["move"](el, {x: 0, y: -1}))
-        .filter((el) => el !== null)
-    };    
-    return newWorld;
+
+
+function createWorld(): World {
+    let enemies: (Actor | null)[] = [];
+    let projectiles: Actor[] = [];
+    let player: Actor = make_actor({ x: 0, y: 0 }, "player");
+
+    return {
+        player: player,
+        enemies: enemies,
+        projectiles: projectiles,
+
+        addActor: (world: World, actor: Actor): World => {
+            if (actor.type === "enemy") {
+                return {
+                    ...world,
+                    enemies: [...world.enemies, actor]
+                };
+            } else if (actor.type === "projectile") {
+                return {
+                    ...world,
+                    projectiles: [...world.projectiles, actor]
+                };
+            }
+            return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
+        },
+
+        removeActor: (world: World, actor: Actor): World => {
+            return {
+                ...world,
+                enemies: world.enemies.filter((el) => el !== actor),
+                projectiles: world.projectiles.filter((el) => el !== actor)
+            };
+        },
+
+        sendMessageToParticular: (world: World, target: Actor, message: Message): World => {
+            return {
+                ...world,
+
+                player: target === world.player
+                        ? { ...world.player, mailbox: [...world.player.mailbox, message] }
+                        : world.player,
+                enemies: world.enemies.map(actor => 
+                                            actor !== null && actor === target
+                                            ? { ...actor, mailbox: [...actor.mailbox, message] }
+                                            : actor
+                                            ),
+                projectiles: world.projectiles.map(actor =>
+                                                    actor === target
+                                                    ? { ...actor, mailbox: [...actor.mailbox, message] }
+                                                    : actor
+                                                    )
+            };
+        },
+
+        sendMessageToAll: (world: World, message: Message): World => {
+            return {
+                ...world,
+                player: { ...world.player, mailbox: [...world.player.mailbox, message] },
+                enemies: world.enemies.map(enemy =>
+                                            enemy !== null 
+                                            ? { ...enemy, mailbox: [...enemy.mailbox, message] } 
+                                            : null
+                                          ),
+                projectiles: world.projectiles.map(projectile =>
+                                                    ({ ...projectile, mailbox: [...projectile.mailbox, message] })
+                                                  )
+            };
+        },
+
+        // detectCollision: (world: World): World {
+        //     const newWorld : World = {...world};
+        //     const allActors : Actor[] = [newWorld.player, ...newWorld.enemies.filter((actor) : actor is Actor => actor !== null)];
+            
+        // },
+
+        tick: (world: World) : World => {
+            console.log("=== Tick ===");
+
+            const updatedPlayer = world.player.update({
+                ...world.player,
+                mailbox: [...world.player.mailbox, { key: "tick", params: [] }]
+            });
+
+            const updatedEnemies = world.enemies
+            .map(actor =>
+                 actor !== null
+                 ? actor.update({
+                         ...actor,
+                         mailbox: [...actor.mailbox, { key: "tick", params: [] }]
+                         })
+                 : null
+                )
+                .filter(actor => actor !== null) as Actor[];
+
+
+            const updatedProjectiles = world.projectiles
+            .map(actor =>
+                 actor.update({
+                     ...actor,
+                     mailbox: [...actor.mailbox, { key: "tick", params: [] }]
+                     })
+                );
+
+            console.log("=== Fin du Tick ===");
+
+            return {
+                ...world,
+                player: updatedPlayer,
+                enemies: updatedEnemies,
+                projectiles: updatedProjectiles
+            };
+        },
+    };
 }
+
+
+
+/* 
+    les tirs se feront forcémment en vertical
+*/
+// function shootProjectiles(world: World, actor: Actor): void {
+//     const newLocation: Position = { x: actor.location.x, y: actor.location.y + 1 };
+//     const projectile = make_actor(newLocation);
+//     world.queueNewActor(projectile);
+// }
+
+
+
+
+
+// function tickEnnemies(world: World): World {
+//     const newWorld: World = {
+//         ...world, 
+//         ennemies: world.ennemies
+//         .map((el) => el.actions["move"](el, {x: 0, y: -1}))
+//         .filter((el) => el !== null)
+//     };    
+//     return newWorld;
+// }
+
 
 
 
 export {
     World,
     Runtime,
-    tickEnnemies,
+    createWorld,
+    //shootProjectiles,
+    // tickEnnemies,
 };

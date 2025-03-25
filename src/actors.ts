@@ -1,8 +1,11 @@
-import {Position, position_add} from "#src/position.js";
+import {Position, position_add, makePosition} from "#src/position.js";
 import {Message} from "#src/message.js";
 
 
+
+
 type Actor = {
+    type: string;
     health: number;
     location: Position;                                  // Returns the actor location (x,y)
     send: (a: Actor, m: Message) => void;                            // Send a message to an actor
@@ -16,9 +19,23 @@ type Actor = {
 }
 
 
-function make_actor(p: Position): Actor {
+
+function makeEmptyActor(): Actor{
+    return {
+        health: 0,
+        location: makePosition(0, 0), // Position de base
+        send: (_a, _m) => { /* ne fait rien */ },
+        mailbox: [],
+        lastMessageIndex: -1, // ou 0 si tu veux dire "aucun message lu"
+        actions: {},
+        update: (actor) => ({ ...actor, mailbox: [] }) // retourne l'acteur sans messages
+      };
+}
+
+
+function make_actor(p: Position, type: string): Actor {
     const mailbox: Message[] = [];
-    const health = 100;
+    const health = (p.y === 0) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
     const lastMessageIndex = 0;
 
     // function send(m: Message) {
@@ -29,19 +46,24 @@ function make_actor(p: Position): Actor {
         target.mailbox.push(m);  // ajoute le message à la mailbox du destinataire
     }
 
-    function update(actor: Actor): Actor {
-        let newActor = { ...actor };
-
-        for (let i = newActor.lastMessageIndex; i < newActor.mailbox.length; i++) {
-            const m = newActor.mailbox[i];  // lire le message sans l'enlever
-            if (m.key in newActor.actions) {
-                const result = newActor.actions[m.key](newActor, ...m.params);
-                if (result === null) return newActor;  // acteur détruit
-                newActor = result;
+    function update(actor: Actor): Actor{
+        function processMessages(actor: Actor, index: number): Actor{   // besoin d'une fonction interne car index est comme un accumulateur
+            if (index >= actor.mailbox.length){
+                return {...actor, lastMessageIndex: actor.mailbox.length - 1};
             }
-        }
 
-        return { ...newActor, lastMessageIndex: newActor.mailbox.length-1 };
+            const m = actor.mailbox[index];
+
+            if (!(m.key in actor.actions)){
+                return processMessages(actor, index + 1);
+            }
+
+            const result = actor.actions[m.key](actor, ...m.params);
+            if (result === null) return actor;      // acteur détruit
+            return processMessages(result, index + 1);
+
+        }
+        return processMessages(actor, actor.lastMessageIndex);
     }
 
 
@@ -73,12 +95,12 @@ function make_actor(p: Position): Actor {
         lastMessageIndex,
         send,
         actions: { "move" : move, "collide" : collide, "tick": tick },
-        update
+        update,
+        type,
     };
 
     return actor;
 }
-
 
 
 
