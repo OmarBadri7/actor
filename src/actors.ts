@@ -3,6 +3,7 @@ import {Message} from "#src/message.js";
 
 
 type Actor = {
+    type: string;
     health: number;
     location: Position;                                  // Returns the actor location (x,y)
     send: (a: Actor, m: Message) => void;                            // Send a message to an actor
