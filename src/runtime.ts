@@ -26,7 +26,7 @@ type World = {
 
 function createWorld(): World{
     let enemies : (Actor | null)[] = [];
-    let player: Actor = make_actor({x: 0, y: 0});
+    let player: Actor = make_actor({x: 0, y: 0}, "player");
     return {
         player: player,
         enemies: enemies, 
