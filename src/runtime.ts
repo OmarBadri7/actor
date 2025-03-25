@@ -17,6 +17,7 @@ type World = {
     removeActor: (world: World, actor: Actor) => World;
     sendMessageToParticular: (world: World, actor: Actor, message: Message) => World;
     sendMessageToAll: (world: World, message: Message) => World;
+    detectCollision: (world: World) => World;
     tick: (world: World) => World;
     //queueNewActor : (actor: Actor) => void;
     //logState: (world: World) => void;
@@ -92,7 +93,13 @@ function createWorld(): World {
             };
         },
 
-        tick: (world: World): World => {
+        // detectCollision: (world: World): World {
+        //     const newWorld : World = {...world};
+        //     const allActors : Actor[] = [newWorld.player, ...newWorld.enemies.filter((actor) : actor is Actor => actor !== null)];
+            
+        // },
+
+        tick: (world: World) : World => {
             console.log("=== Tick ===");
 
             const updatedPlayer = world.player.update({
