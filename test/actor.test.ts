@@ -55,7 +55,7 @@ describe('Stack test suite', () => {
         expected_pos = { x: 1, y: 1 };
         expect(actor.location).toStrictEqual(expected_pos);
         expect(actor.health).toStrictEqual(100-25);
-        expect(actor2.health).toStrictEqual(100-25);
+        expect(actor2.health).toStrictEqual(25-25);
         console.log(actor.mailbox);
         expect(actor.lastMessageIndex).toStrictEqual(2);
         expected_message = [...expected_message, {key: "tick", params: []}];
