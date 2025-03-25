@@ -5,6 +5,7 @@ import {Message} from "#src/message.js";
 
 
 type Actor = {
+    type: string;
     health: number;
     location: Position;                                  // Returns the actor location (x,y)
     send: (a: Actor, m: Message) => void;                            // Send a message to an actor
@@ -31,7 +32,8 @@ function makeEmptyActor(): Actor{
       };
 }
 
-function make_actor(p: Position): Actor {
+
+function make_actor(p: Position, type: string): Actor {
     const mailbox: Message[] = [];
     const health = (p.y === 0) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
     const lastMessageIndex = 0;
@@ -93,7 +95,8 @@ function make_actor(p: Position): Actor {
         lastMessageIndex,
         send,
         actions: { "move" : move, "collide" : collide, "tick": tick },
-        update
+        update,
+        type,
     };
 
     return actor;
