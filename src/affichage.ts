@@ -2,7 +2,7 @@
 
 import { default as t } from 'terminal-kit';
 
-let moveSpeed = 2; //augmenter la vitesse du vaisseau
+const moveSpeed = 2; //augmenter la vitesse du vaisseau
 let enemyMoveCounter = 0; //compteur pour ralentir les ennemis
 
 //taille de l'écran
@@ -38,7 +38,7 @@ const spaceship = [
     [' ',' ','_','_','_','-','-','-','=','=','=','=','=','=','=','-','-','-','_','_','_',' ',' '],
     ['(','=','_','_','\\',' ',' ',' ','/','.','.',' ','.','.','\\',' ',' ',' ','/','_','_','=',')'],
     [' ',' ',' ',' ',' ','-','-','-','\\','_','_','O','_','_','/','-','-','-',' ',' ',' ',' ',' '],
-]
+];
 const spaceshipHeight = spaceship.length;
 
 //position initiale du vaisseau 
