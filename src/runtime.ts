@@ -105,5 +105,6 @@ export {
     World,
     Runtime,
     createWorld,
+    shootProjectiles,
     // tickEnnemies,
 };
