@@ -15,7 +15,7 @@ type Board= {
 function makeEmptyBoard(Max_x : number, Max_y: number): Board {
     const b_position = Array.from({ length:Max_x * Max_y}, (_, i) => { 
     return {
-        pos: makePosition(i % Max_x, Math.floor(i / Max_x)), empty: 0, actor: makeEmptyActor()}
+        pos: makePosition(i % Max_x, Math.floor(i / Max_x)), empty: 0, actor: makeEmptyActor()};
     });
     return {b_position};
 }
