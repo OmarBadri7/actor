@@ -23,6 +23,7 @@ type Actor = {
 function makeEmptyActor(): Actor{
     return {
         health: 0,
+        type: "",
         location: makePosition(0, 0), // Position de base
         send: (_a, _m) => { /* ne fait rien */ },
         mailbox: [],
@@ -130,5 +131,5 @@ function tickAndUpdateOnlyOneActor(actor: Actor): Actor {
 }
 
 
-export {Actor, make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor};
+export {Actor, make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor, makeEmptyActor};
 

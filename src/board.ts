@@ -1,5 +1,5 @@
-import {Position, makePosition, makeEmptyActor} from "#src/position.js";
-import { Actor } from "#src/actors.js";
+import {Position, makePosition, } from "#src/position.js";
+import { Actor, makeEmptyActor} from "#src/actors.js";
 
 type PositionBoard = {
     pos: Position;
