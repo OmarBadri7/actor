@@ -13,7 +13,7 @@ describe('World Tests', () => {
     })
 
     test('addActor should add enemy or projectile', () => {
-        const enemy = make_actor({ x: 1, y: 1 }, ActorEnum.ENNEMY);
+        const enemy = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
         const projectile = make_actor({ x: 2, y: 2 }, ActorEnum.PROJECTILE);
 
         world = world.addActor(world, enemy);
@@ -25,7 +25,7 @@ describe('World Tests', () => {
     });
 
     test('removeActor should remove actors correctly', () => {
-        const enemy = make_actor({ x: 1, y: 1 }, ActorEnum.ENNEMY);
+        const enemy = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
         world = world.addActor(world, enemy);
 
         world = world.removeActor(world, enemy);
@@ -36,7 +36,7 @@ describe('World Tests', () => {
 
     test('sendMessageToParticular should deliver message to correct actor', () => {
         const message: Message = { key: "move", params: [{x: 1, y: 2}] };
-        const enemy = make_actor({ x: 1, y: 1 }, ActorEnum.ENNEMY);
+        const enemy = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
         world = world.addActor(world, enemy);
 
         world = world.sendMessageToParticular(world, enemy, message);
@@ -47,7 +47,7 @@ describe('World Tests', () => {
 
     test('sendMessageToAll should deliver message to all', () => {
         const message: Message = { key: "tick", params: [] };
-        const enemy = make_actor({ x: 1, y: 1 }, ActorEnum.ENNEMY);
+        const enemy = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
         const player = make_actor({ x: 2, y: 2 }, ActorEnum.PLAYER);
 
         world = world.addActor(world, enemy);
@@ -61,8 +61,8 @@ describe('World Tests', () => {
     });
 
     test('detectCollision should add "collide" message on overlapping actors', () => {
-        const enemy1 = make_actor({ x: 1, y: 1 }, ActorEnum.ENNEMY);
-        const enemy2 = make_actor({ x: 1, y: 1 }, ActorEnum.ENNEMY);
+        const enemy1 = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
+        const enemy2 = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
 
         world = world.addActor(world, enemy1);
         world = world.addActor(world, enemy2);
