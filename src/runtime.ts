@@ -1,6 +1,10 @@
+<<<<<<< HEAD
 import { Actor, ActorEnum, make_actor, sendMessageIntoMailbox } from "#src/actors.js";
+=======
+import { Actor, ActorEnum, make_actor } from "./actors.js";
+>>>>>>> refs/remotes/origin/master
 import { Position } from "./position";
-import { Message } from "#src/message.js";
+import { Message } from "./message.js";
 
 
 
