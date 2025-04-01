@@ -19,4 +19,4 @@ function IsSamePosition(p1: Position, p2: Position){
     return 0;
 }
 
-export {Position, position_add}; 
+export {Position, position_add, makePosition}; 

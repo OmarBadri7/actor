@@ -137,5 +137,5 @@ function tickAndUpdateOnlyOneActor(actor: Actor): Actor {
 }
 
 
-export {Actor,ActorEnum, make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor};
+export {Actor,ActorEnum, make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor, makeEmptyActor};
 

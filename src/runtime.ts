@@ -26,9 +26,9 @@ type World = {
 
 
 function createWorld(): World {
-    let enemies: (Actor | null)[] = [];
-    let projectiles: Actor[] = [];
-    let player: Actor = make_actor({ x: 0, y: 0 }, "player");
+    const enemies: (Actor | null)[] = [];
+    const projectiles: Actor[] = [];
+    const player: Actor = make_actor({ x: 0, y: 0 }, "player");
 
     return {
         player: player,
@@ -93,11 +93,36 @@ function createWorld(): World {
             };
         },
 
-        // detectCollision: (world: World): World {
-        //     const newWorld : World = {...world};
-        //     const allActors : Actor[] = [newWorld.player, ...newWorld.enemies.filter((actor) : actor is Actor => actor !== null)];
-            
-        // },
+        detectCollision: (world: World): World => {
+            const newWorld : World = {...world};
+            // Récupérer tous les acteurs (sans null)
+            const allActors: Actor[] = [
+                { ...newWorld.player }, 
+                ...newWorld.enemies.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }))
+            ];
+            const positionMap = new Map<string, Actor[]>();
+            allActors.forEach((actor) => {
+                const key: string = `${actor.location.x},${actor.location.y}`;
+                if(!positionMap.has(key)){
+                    positionMap.set(key, []);
+                }
+                positionMap.get(key)?.push(actor);
+            });
+            // Envoyer les messages de collision
+            const collisionMessage: Message = { key: "collide", params: [] };
+            const updatedActors = allActors.map(actor => {
+                const actorsAtPosition = positionMap.get(`${actor.location.x},${actor.location.y}`);
+                if (actorsAtPosition && actorsAtPosition.length > 1) {
+                    return { ...actor, mailbox: [...actor.mailbox, collisionMessage] };
+                }
+                return actor;
+            });
+            return {
+                ...newWorld,
+                player: updatedActors[0],
+                enemies: updatedActors.slice(1),
+            };
+        },
 
         tick: (world: World) : World => {
             console.log("=== Tick ===");
