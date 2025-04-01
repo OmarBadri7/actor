@@ -1,5 +1,5 @@
 import { Position } from "../src/position.js";
-import { make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor } from "../src/actors.js";
+import { ActorEnum, make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor } from "../src/actors.js";
 import { Message } from "../src/message.js";
 
 
@@ -8,7 +8,7 @@ describe('Stack test suite', () => {
 
     test("Raises an error if positions aren't added up V1", () => {
         const initialPosition: Position = { x: 0, y: 0 };
-        let actor = make_actor(initialPosition);
+        let actor = make_actor(initialPosition, ActorEnum.PLAYER);
         const m: Message = {key: "move", params: [{x: 1, y: 1}]};
         actor = sendMessageIntoMailbox(actor, actor, m);
         const expected1: Position = { x: 0, y: 0 };
@@ -24,8 +24,8 @@ describe('Stack test suite', () => {
     test("Raises an error if anything else than a message is updated before a tick message", () => {
         const initialPosition: Position = { x: 0, y: 0 };
         const initialPosition2: Position = { x: 1, y: 1 };
-        let actor = make_actor(initialPosition);
-        let actor2 = make_actor(initialPosition2);
+        let actor = make_actor(initialPosition, ActorEnum.PLAYER);
+        let actor2 = make_actor(initialPosition2, ActorEnum.ENNEMIE);
         expect(actor.mailbox.length).toStrictEqual(0);
         expect(actor2.mailbox.length).toStrictEqual(0);
         expect(actor2.health).toStrictEqual(25);

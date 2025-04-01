@@ -5,7 +5,7 @@ import {Message} from "#src/message.js";
 
 
 type Actor = {
-    type: string;
+    type: ActorEnum;
     health: number;
     location: Position;                                  // Returns the actor location (x,y)
     send: (a: Actor, m: Message) => void;                            // Send a message to an actor
@@ -18,10 +18,17 @@ type Actor = {
     // and returns a new updated actor with an empty mailbox
 }
 
+enum ActorEnum {
+    PLAYER,
+    ENNEMIE,
+    PROJECTILE,
+    EMPTY,
+}
 
 
 function makeEmptyActor(): Actor{
     return {
+        type: ActorEnum.EMPTY,
         health: 0,
         location: makePosition(0, 0), // Position de base
         send: (_a, _m) => { /* ne fait rien */ },
@@ -33,7 +40,7 @@ function makeEmptyActor(): Actor{
 }
 
 
-function make_actor(p: Position, type: string): Actor {
+function make_actor(p: Position, type: ActorEnum): Actor {
     const mailbox: Message[] = [];
     const health = (p.y === 0) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
     const lastMessageIndex = 0;
@@ -130,5 +137,5 @@ function tickAndUpdateOnlyOneActor(actor: Actor): Actor {
 }
 
 
-export {Actor, make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor};
+export {Actor,ActorEnum, make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor};
 
