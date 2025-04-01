@@ -1,4 +1,4 @@
-import { Actor, make_actor } from "#src/actors.js";
+import { Actor, ActorEnum, make_actor } from "#src/actors.js";
 import { Position } from "./position";
 import { Message } from "#src/message.js";
 
@@ -28,7 +28,7 @@ type World = {
 function createWorld(): World {
     const enemies: (Actor | null)[] = [];
     const projectiles: Actor[] = [];
-    const player: Actor = make_actor({ x: 0, y: 0 }, "player");
+    const player: Actor = make_actor({ x: 0, y: 0 }, ActorEnum.PLAYER);
 
     return {
         player: player,
@@ -36,12 +36,12 @@ function createWorld(): World {
         projectiles: projectiles,
 
         addActor: (world: World, actor: Actor): World => {
-            if (actor.type === "enemy") {
+            if (actor.type === ActorEnum.ENNEMY) {
                 return {
                     ...world,
                     enemies: [...world.enemies, actor]
                 };
-            } else if (actor.type === "projectile") {
+            } else if (actor.type === ActorEnum.PROJECTILE) {
                 return {
                     ...world,
                     projectiles: [...world.projectiles, actor]
