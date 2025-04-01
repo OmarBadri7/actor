@@ -22,12 +22,11 @@ function makeEmptyBoard(Max_x : number, Max_y: number): Board {
 
  //Fonction qui modifiera le board, potentiellement directement mise dans move
 
-// function ModifyActorPosition(b: Board, actor: Actor): Board{
-//     const current_index_a = b.b_position.map(x => 
-//         IsSameActor(x.actor,actor) 
-//         ? {...x, actor: x.actor = makeEmptyActor(), empty: x.empty = 0} : x);
+function ModifyActorPosition(b: Board, actor: Actor): Board{
+    const current_index_a = b.b_position.map(x => 
+        IsSameActor(x.actor,actor) 
+        ? {...x, actor: x.actor = makeEmptyActor(), empty: x.empty = 0} : x);
 
-//     const current_index_p = b.b_position.findIndex(x => IsSamePosition(x.pos,actor.location));
-//     b.b_position[current_index_p].actor = actor;
-    
-// }
+    const current_index_p = b.b_position.findIndex(x => IsSamePosition(x.pos,actor.location));
+    b.b_position[current_index_p].actor = actor;
+}

@@ -20,7 +20,7 @@ type Actor = {
 
 enum ActorEnum {
     PLAYER,
-    ENNEMY,
+    ENEMY,
     PROJECTILE,
     EMPTY,
 }
@@ -31,7 +31,7 @@ function makeEmptyActor(): Actor{
         type: ActorEnum.EMPTY,
         health: 0,
         location: makePosition(0, 0), // Position de base
-        send: (_a, _m) => { /* ne fait rien */ },
+        send: (_a, _m) => {},
         mailbox: [],
         lastMessageIndex: -1, // ou 0 si tu veux dire "aucun message lu"
         actions: {},
