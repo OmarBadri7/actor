@@ -1,7 +1,8 @@
 import {Position, position_add} from "#src/position.js";
 import {Message} from "#src/message.js";
+import {World} from "#src/runtime.js"
 
-
+// asia.auville@inria.fr
 
 
 type Actor = {
@@ -40,14 +41,10 @@ function makeEmptyActor(): Actor{
 }
 
 
-function make_actor(p: Position, type: ActorEnum): Actor {
+function make_actor(p: Position, type: ActorEnum, addActor: () => World ): Actor {
     const mailbox: Message[] = [];
     const health = (p.y === 0) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
     const lastMessageIndex = 0;
-
-    // function send(m: Message) {
-    //     mailbox.push(m);
-    // }
 
     function send(target: Actor, m: Message) {
         target.mailbox.push(m);  // ajoute le message à la mailbox du destinataire
@@ -94,6 +91,9 @@ function make_actor(p: Position, type: ActorEnum): Actor {
     };
 
 
+    const  
+
+
 
     const actor: Actor = {
         health,
@@ -101,7 +101,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         mailbox,
         lastMessageIndex,
         send,
-        actions: { "move" : move, "collide" : collide, "tick": tick },
+        actions: { "move" : move, "collide" : collide, "tick": tick, "shoot": shoot },
         update,
         type,
     };
