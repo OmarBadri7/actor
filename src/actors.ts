@@ -1,4 +1,4 @@
-import {Position, position_add, makePosition} from "#src/position.js";
+import {Position, position_add} from "#src/position.js";
 import {Message} from "#src/message.js";
 
 
@@ -30,7 +30,7 @@ function makeEmptyActor(): Actor{
     return {
         type: ActorEnum.EMPTY,
         health: 0,
-        location: makePosition(0, 0), // Position de base
+        location: {x: 0, y: 0}, // Position de base
         send: (_a, _m) => {},
         mailbox: [],
         lastMessageIndex: -1, // ou 0 si tu veux dire "aucun message lu"

@@ -3,9 +3,6 @@ type Position= {
     y: number;
 }
 
-function makePosition(x: number,y: number): Position {
-    return {x,y};
-}
 
 //add two positions together
 function position_add(a: Position, b: Position): Position {
@@ -19,4 +16,4 @@ function IsSamePosition(p1: Position, p2: Position){
     return 0;
 }
 
-export {Position, position_add, makePosition}; 
+export {Position, position_add}; 
