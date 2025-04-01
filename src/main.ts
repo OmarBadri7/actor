@@ -14,7 +14,9 @@ const World = Runtime.createWorld();
 const height = t.terminal.height;
 const width = t.terminal.width;
 
-setInterval(() => {
 
+ 
+setInterval(() => {
+    
 },100);
 
