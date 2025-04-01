@@ -13,14 +13,15 @@ type World = {
     player: Actor;
     enemies: (Actor | null)[];
     projectiles : Actor[];
+    pendingActors : Actor[];
     addActor: (world : World, actor: Actor) => World;
     removeActor: (world: World, actor: Actor) => World;
     sendMessageToParticular: (world: World, actor: Actor, message: Message) => World;
     sendMessageToAll: (world: World, message: Message) => World;
     detectCollision: (world: World) => World;
     tick: (world: World) => World;
+    queueNewActor: (world: World, actor: Actor) => World;
     //queueNewActor : (actor: Actor) => void;
-    //logState: (world: World) => void;
 }
 
 
@@ -29,14 +30,16 @@ function createWorld(): World {
     const enemies: (Actor | null)[] = [];
     const projectiles: Actor[] = [];
     const player: Actor = make_actor({ x: 0, y: 0 }, ActorEnum.PLAYER);
+    const pendingActors: Actor[] = [];
 
     return {
         player: player,
         enemies: enemies,
         projectiles: projectiles,
+        pendingActors: pendingActors,
 
         addActor: (world: World, actor: Actor): World => {
-            if (actor.type === ActorEnum.ENNEMY) {
+            if (actor.type === ActorEnum.ENEMY) {
                 return {
                     ...world,
                     enemies: [...world.enemies, actor]
@@ -124,6 +127,13 @@ function createWorld(): World {
             };
         },
 
+        queueNewActor: (world: World, actor: Actor): World => {
+            return {
+                ...world,
+                pendingActors: [...world.pendingActors, actor]
+            };
+        },
+
         tick: (world: World) : World => {
             console.log("=== Tick ===");
 
@@ -151,14 +161,17 @@ function createWorld(): World {
                      mailbox: [...actor.mailbox, { key: "tick", params: [] }]
                      })
                 );
-
+            // Ajouter les nouveaux acteurs au bon endroit
+            const newEnemies = world.pendingActors.filter(actor => actor.type === ActorEnum.ENEMY);
+            const newProjectiles = world.pendingActors.filter(actor => actor.type === ActorEnum.PROJECTILE);
             console.log("=== Fin du Tick ===");
-
+            
             return {
                 ...world,
                 player: updatedPlayer,
-                enemies: updatedEnemies,
-                projectiles: updatedProjectiles
+                enemies: [...updatedEnemies, ...newEnemies],
+                projectiles: [...updatedProjectiles, ...newProjectiles],
+                pendingActors: [] // Réinitialiser la file d'attente
             };
         },
     };
