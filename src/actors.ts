@@ -41,7 +41,8 @@ function makeEmptyActor(): Actor{
 }
 
 
-function make_actor(p: Position, type: ActorEnum, addActor: () => World ): Actor {
+function make_actor(p: Position, type: ActorEnum, addActor: (world: World, actor: Actor) => World): Actor {
+
     const mailbox: Message[] = [];
     const health = (p.y === 0) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
     const lastMessageIndex = 0;
@@ -91,7 +92,10 @@ function make_actor(p: Position, type: ActorEnum, addActor: () => World ): Actor
     };
 
 
-    const  
+    const shoot = (a: Actor, world: World): Actor => {
+        const newActor = make_actor({ x: a.location.x, y: a.location.y + 1 }, ActorEnum.PROJECTILE, addActor);
+        return newActor;
+    };
 
 
 
@@ -108,7 +112,6 @@ function make_actor(p: Position, type: ActorEnum, addActor: () => World ): Actor
 
     return actor;
 }
-
 
 
 
