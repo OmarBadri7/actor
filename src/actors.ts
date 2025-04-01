@@ -20,7 +20,7 @@ type Actor = {
 
 enum ActorEnum {
     PLAYER,
-    ENNEMY,
+    ENEMY,
     PROJECTILE,
     EMPTY,
 }
