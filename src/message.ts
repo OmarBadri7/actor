@@ -1,5 +1,5 @@
 type Message = {
-    key : "move" | "collide" | "tick" | "create";
+    key : "move" | "collide" | "tick" | "shoot";
     params : any[];
 };
 

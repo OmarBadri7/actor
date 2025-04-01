@@ -9,7 +9,7 @@ type World = {
     enemies: (Actor | null)[];
     projectiles : Actor[];
     pendingActors : Actor[];
-    // addActor: (world : World, actor: Actor) => World;
+    addActor: (world : World, actor: Actor) => World;
     removeActor: (world: World, actor: Actor) => World;
     sendMessageToParticular: (world: World, actor: Actor, message: Message) => World;
     sendMessageToAll: (world: World, message: Message) => World;
@@ -33,22 +33,21 @@ function createWorld(): World {
         projectiles: projectiles,
         pendingActors: pendingActors,
 
-        // addActor: (world: World, actor: Actor): World => {
-        //     pendingActors.push(actor)
-        //     if (actor.type === ActorEnum.ENEMY) {
-        //         return {
-        //             ...world,
-        //             enemies: [...world.enemies, actor]
-        //         };
-        //     } else if (actor.type === ActorEnum.PROJECTILE) {
-        //         return {
-        //             ...world,
-        //             projectiles: [...world.projectiles, actor]
-        //         };
-        //     }
-        //     return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
-        //     return {...world, pendingActors}
-        // },
+        addActor: (world: World, actor: Actor): World => {
+            if (actor.type === ActorEnum.ENEMY) {
+                return {
+                    ...world,
+                    enemies: [...world.enemies, actor]
+                };
+            } else if (actor.type === ActorEnum.PROJECTILE) {
+                return {
+                    ...world,
+                    projectiles: [...world.projectiles, actor]
+                };
+            }
+            return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
+            return {...world, pendingActors}
+        },
 
         removeActor: (world: World, actor: Actor): World => {
             return {
