@@ -1,6 +1,6 @@
-import { Actor, ActorEnum, make_actor } from "#src/actors.js";
+import { Actor, ActorEnum, make_actor } from "./actors.js";
 import { Position } from "./position";
-import { Message } from "#src/message.js";
+import { Message } from "./message.js";
 
 
 
