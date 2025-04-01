@@ -65,8 +65,7 @@ const spaceshipHeight = spaceship.length;
 //position initiale du vaisseau 
 let spaceshipX  = Math.floor(game_widht/2);
 const spaceshipWidth = spaceship[0].length;
-const bottomMargin = 1;
-const spaceshipY =  game_height - bottomMargin - spaceshipHeight + 1;
+const spaceshipY =  game_height - spaceshipHeight;
 
 //*********************** ENNEMIS ***************************//
 //stocker le skin des ennemis
@@ -289,3 +288,5 @@ function update() {
 
 //start game loop
 setInterval(update, 100);
+
+export {spaceshipX, spaceshipY, spaceshipHeight, spaceshipWidth, game_widht, game_height};
