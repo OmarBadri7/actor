@@ -25,7 +25,7 @@ describe('Stack test suite', () => {
         const initialPosition: Position = { x: 0, y: 0 };
         const initialPosition2: Position = { x: 1, y: 1 };
         let actor = make_actor(initialPosition, ActorEnum.PLAYER);
-        let actor2 = make_actor(initialPosition2, ActorEnum.ENNEMIE);
+        let actor2 = make_actor(initialPosition2, ActorEnum.ENNEMY);
         expect(actor.mailbox.length).toStrictEqual(0);
         expect(actor2.mailbox.length).toStrictEqual(0);
         expect(actor2.health).toStrictEqual(25);
