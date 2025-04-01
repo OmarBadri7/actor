@@ -144,7 +144,9 @@ function createWorld(): World {
                 .filter(actor => actor !== null) as Actor[];
 
 
-            const updatedProjectiles = world.projectiles
+            // concat projectiles et ceux dans pendingActors puis faire le
+
+            const updatedProjectiles = world.projectiles.concat(pendingActors.filter((actor: Actor) => actor.type === ActorEnum.PROJECTILE))
             .map(actor =>
                  actor.update({
                      ...actor,
