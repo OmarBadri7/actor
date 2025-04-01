@@ -1,4 +1,4 @@
-import { Actor, ActorEnum, make_actor } from "#src/actors.js";
+import { Actor, ActorEnum, make_actor, sendMessageIntoMailbox } from "#src/actors.js";
 import { Position } from "./position";
 import { Message } from "#src/message.js";
 
@@ -14,16 +14,16 @@ type World = {
     enemies: (Actor | null)[];
     projectiles : Actor[];
     pendingActors : Actor[];
-    addActor: (world : World, actor: Actor) => World;
+    // addActor: (world : World, actor: Actor) => World;
     removeActor: (world: World, actor: Actor) => World;
     sendMessageToParticular: (world: World, actor: Actor, message: Message) => World;
     sendMessageToAll: (world: World, message: Message) => World;
     detectCollision: (world: World) => World;
+    update: (world: World, actor: Actor) => Actor;
     tick: (world: World) => World;
     queueNewActor: (world: World, actor: Actor) => World;
     //queueNewActor : (actor: Actor) => void;
 }
-
 
 
 function createWorld(): World {
@@ -38,20 +38,22 @@ function createWorld(): World {
         projectiles: projectiles,
         pendingActors: pendingActors,
 
-        addActor: (world: World, actor: Actor): World => {
-            if (actor.type === ActorEnum.ENEMY) {
-                return {
-                    ...world,
-                    enemies: [...world.enemies, actor]
-                };
-            } else if (actor.type === ActorEnum.PROJECTILE) {
-                return {
-                    ...world,
-                    projectiles: [...world.projectiles, actor]
-                };
-            }
-            return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
-        },
+        // addActor: (world: World, actor: Actor): World => {
+        //     pendingActors.push(actor)
+        //     if (actor.type === ActorEnum.ENEMY) {
+        //         return {
+        //             ...world,
+        //             enemies: [...world.enemies, actor]
+        //         };
+        //     } else if (actor.type === ActorEnum.PROJECTILE) {
+        //         return {
+        //             ...world,
+        //             projectiles: [...world.projectiles, actor]
+        //         };
+        //     }
+        //     return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
+        //     return {...world, pendingActors}
+        // },
 
         removeActor: (world: World, actor: Actor): World => {
             return {
@@ -134,6 +136,27 @@ function createWorld(): World {
             };
         },
 
+
+        update: (world: World, actor: Actor): Actor => {
+            function processMessages(actor: Actor, index: number): Actor{   // besoin d'une fonction interne car index est comme un accumulateur
+                if (index >= actor.mailbox.length){
+                    return {...actor, lastMessageIndex: actor.mailbox.length - 1};
+                }
+
+                const m = actor.mailbox[index];
+
+                if (!(m.key in actor.actions)){
+                    return processMessages(actor, index + 1);
+                }
+
+                const result = actor.actions[m.key](actor, ...m.params);
+                if (result === null) return actor;      // acteur détruit
+                return processMessages(result, index + 1);
+
+            }
+            return processMessages(actor, actor.lastMessageIndex);
+        },
+
         tick: (world: World) : World => {
             console.log("=== Tick ===");
 
@@ -156,7 +179,7 @@ function createWorld(): World {
 
             // concat projectiles et ceux dans pendingActors puis faire le
 
-            const updatedProjectiles = world.projectiles.concat(pendingActors.filter((actor: Actor) => actor.type === ActorEnum.PROJECTILE))
+            const updatedProjectiles = world.projectiles
             .map(actor =>
                  actor.update({
                      ...actor,
@@ -176,6 +199,7 @@ function createWorld(): World {
                 pendingActors: [] // Réinitialiser la file d'attente
             };
         },
+
     };
 }
 
