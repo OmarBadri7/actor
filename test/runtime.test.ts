@@ -42,7 +42,7 @@ describe('World Tests', () => {
         world = world.sendMessageToParticular(world, enemy, message);
 
         expect(world.enemies[0]?.mailbox).toContainEqual(message);
-        console.log("sendMessageToParticular");
+        console.log("sendMessageToParticular ok");
     });
 
     test('sendMessageToAll should deliver message to all', () => {
