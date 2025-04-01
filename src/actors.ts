@@ -90,6 +90,12 @@ function make_actor(p: Position, type: ActorEnum, addActor: () => World ): Actor
         return a;
     };
 
+    const create = (a: Actor): Actor => {
+        return {
+            ...a,
+            mailbox: [...a.mailbox, { key: "create", params: [a] }]
+        };
+    }
 
     const  
 
