@@ -17,6 +17,19 @@ const screen = new t.ScreenBuffer({
     noFill: true, // Pas de remplissage initial
 });
 
+
+
+//stocker le skin des ennemis
+const enemyArt = [
+    " ▄█▄ ",
+    "█▀█▀█",
+    " ▀ ▀ "
+];
+
+const enemyHeight = enemyArt.length;
+const enemyWidth = enemyArt[0].length;
+
+
 //stocker tirs et ennemis
 let lasers: { x: number; y: number }[] = [];
 let enemies: { x: number; y: number }[] = [];
@@ -34,11 +47,13 @@ const stars = Array.from({ length: 100 }, () => ({
 
 //vaisseau spatial
 const spaceship = [
-    [' ',' ',' ',' ',' ',' ',' ',' ','/','/','-','A','-','\\','\\',' ',' ',' ',' ',' ',' ',' ',' '],
-    [' ',' ','_','_','_','-','-','-','=','=','=','=','=','=','=','-','-','-','_','_','_',' ',' '],
-    ['(','=','_','_','\\',' ',' ',' ','/','.','.',' ','.','.','\\',' ',' ',' ','/','_','_','=',')'],
-    [' ',' ',' ',' ',' ','-','-','-','\\','_','_','O','_','_','/','-','-','-',' ',' ',' ',' ',' '],
+   "   ▄   ",
+   "  █ █ ",
+   " █████ ",
+   "███████",
+   " ▀   ▀ ",
 ];
+
 const spaceshipHeight = spaceship.length;
 
 //position initiale du vaisseau 
@@ -46,7 +61,6 @@ let spaceshipX  = Math.floor(width/2);
 const spaceshipWidth = spaceship[0].length;
 const bottomMargin = 1;
 const spaceshipY = height - bottomMargin - spaceshipHeight + 1;
-
 
 //fonction d'affichage
 function render() {
@@ -103,19 +117,23 @@ function render() {
 
     //dessiner les ennemis
     enemies.forEach(enemy => {
-        screen.put(
-            {
-                x: enemy.x,
-                y: enemy.y,
-                attr: { color: 'green' },  //couleur du texte
-                wrap: false,               //pas de retour à la ligne automatique
-                dx: 0,                     //pas de décalage en x
-                dy: 0                      //as de décalage en y
-            },
-            'V' // Caractère affiché
-        );
+        const startX = enemy.x - Math.floor(enemyWidth / 2);
+        const startY = enemy.y;
+        
+        for (let row = 0; row < enemyHeight; row++) {
+            for (let col = 0; col < enemyWidth; col++) {
+                const char = enemyArt[row][col];
+                if (char !== ' ') { //ne pas dessiner les espaces
+                    screen.put({
+                        x: startX + col,
+                        y: startY + row,
+                        attr: { color: 'green' },
+                        wrap: false
+                    }, char);
+                }
+            }
+        }
     });
-
     screen.draw();
 }
 
@@ -143,7 +161,9 @@ function update() {
 
     //générer de nouveaux ennemis
     if (Math.random() < 0.05) {
-        enemies.push({ x: Math.floor(Math.random() * width), y: 0 });
+        enemies.push({
+            x: Math.floor(Math.random() * (width - enemyWidth)) + Math.floor(enemyWidth / 2),
+            y: 0 });
     }
 
     //déplacer les ennemis vers le bas
