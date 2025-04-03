@@ -46,7 +46,6 @@ function createWorld(): World {
                 };
             }
             return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
-            return {...world, pendingActors}
         },
 
         removeActor: (world: World, actor: Actor): World => {
@@ -139,7 +138,7 @@ function createWorld(): World {
             const tickMessage: Message = { key: "tick", params: [] };
 
             // Appliquer update() à chaque acteur
-            let updatedPlayerData = world.player.update({ ...world.player, mailbox: [...world.player.mailbox, tickMessage] });
+            const updatedPlayerData = world.player.update({ ...world.player, mailbox: [...world.player.mailbox, tickMessage] });
 
             const updatedEnemiesData = world.enemies
             .filter(enemy => enemy !== null)

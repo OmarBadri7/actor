@@ -45,9 +45,9 @@ const statusBuffer = new t.ScreenBuffer({
 
 
 //************************ GAME VARIABLES *****************************/
-let score = 0;
-let level = 1;
-let hiScore = 0;
+const score = 0;
+const level = 1;
+const hiScore = 0;
 
 
 

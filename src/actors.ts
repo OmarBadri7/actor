@@ -104,7 +104,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
             ...a,
             mailbox: [...a.mailbox, { key: "spawn", params: [a] }]
         };
-    }
+    };
 
     // const shoot = (a: Actor, world: World): Actor => {
     //     const newActor = make_actor({ x: a.location.x, y: a.location.y + 1 }, ActorEnum.PROJECTILE);
