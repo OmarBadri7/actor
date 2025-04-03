@@ -17,9 +17,9 @@ return World;
 
 const middle = Math.floor(Affichage.game_widht/2);
  
-function create_ennemies(): Runtime.World {
+// function create_ennemies(): Runtime.World {
     
-}
+// }
 
 setInterval(() => {
 

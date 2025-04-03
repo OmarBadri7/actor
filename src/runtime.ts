@@ -14,7 +14,7 @@ type World = {
     sendMessageToParticular: (world: World, actor: Actor, message: Message) => World;
     sendMessageToAll: (world: World, message: Message) => World;
     detectCollision: (world: World) => World;
-    update: (world: World, actor: Actor) => Actor;
+    updateActor: (world: World, actor: Actor) => { updatedActor: Actor | null, newActors: Actor[] };
     tick: (world: World) => World;
     queueNewActor: (world: World, actor: Actor) => World;
     //queueNewActor : (actor: Actor) => void;
@@ -130,65 +130,55 @@ function createWorld(): World {
             };
         },
 
-
-        update: (world: World, actor: Actor): Actor => {
-            function processMessages(actor: Actor, index: number): Actor{   // besoin d'une fonction interne car index est comme un accumulateur
-                if (index >= actor.mailbox.length){
-                    return {...actor, lastMessageIndex: actor.mailbox.length - 1};
-                }
-
-                const m = actor.mailbox[index];
-
-                if (!(m.key in actor.actions)){
-                    return processMessages(actor, index + 1);
-                }
-
-                const result = actor.actions[m.key](actor, ...m.params);
-                if (result === null) return actor;      // acteur détruit
-                return processMessages(result, index + 1);
-
-            }
-            return processMessages(actor, actor.lastMessageIndex);
+        updateActor: (world: World, actor: Actor): { updatedActor: Actor | null, newActors: Actor[] } => {
+            return actor.update(actor);
         },
 
         tick: (world: World) : World => {
+            console.log("=== Tick ===");
+            const tickMessage: Message = { key: "tick", params: [] };
 
-            const updatedPlayer = world.player.update({
-                ...world.player,
-                mailbox: [...world.player.mailbox, { key: "tick", params: [] }]
-            });
+            // Appliquer update() à chaque acteur
+            let updatedPlayerData = world.player.update({ ...world.player, mailbox: [...world.player.mailbox, tickMessage] });
 
-            const updatedEnemies = world.enemies
-            .map(actor =>
-                 actor !== null
-                 ? actor.update({
-                         ...actor,
-                         mailbox: [...actor.mailbox, { key: "tick", params: [] }]
-                         })
-                 : null
-                )
-                .filter(actor => actor !== null) as Actor[];
+            const updatedEnemiesData = world.enemies
+            .filter(enemy => enemy !== null)
+            .map(enemy => enemy!.update({
+                ...enemy!,
+                mailbox: [...enemy!.mailbox, tickMessage]
+            }));
 
+            const updatedProjectilesData = world.projectiles.map(proj =>
+                proj.update({
+                    ...proj,
+                    mailbox: [...proj.mailbox, tickMessage]
+                })
+            );
 
-            // concat projectiles et ceux dans pendingActors puis faire le
+            // Récupérer les acteurs mis à jour (sans ceux qui sont null)
+            const updatedPlayer = updatedPlayerData.updatedActor;
+            const updatedEnemies = updatedEnemiesData.map(e => e.updatedActor).filter(Boolean) as Actor[];
+            const updatedProjectiles = updatedProjectilesData.map(p => p.updatedActor).filter(Boolean) as Actor[];
 
-            const updatedProjectiles = world.projectiles
-            .map(actor =>
-                 actor.update({
-                     ...actor,
-                     mailbox: [...actor.mailbox, { key: "tick", params: [] }]
-                     })
-                );
-            // Ajouter les nouveaux acteurs au bon endroit
+            // Récupérer les nouveaux acteurs créés par l'update()
+            const newPendingActors = [
+                ...updatedPlayerData.newActors,
+                ...updatedEnemiesData.flatMap(e => e.newActors),
+                ...updatedProjectilesData.flatMap(p => p.newActors)
+            ];
+
+            // Vider pendingActors en les ajoutant dans la bonne liste
             const newEnemies = world.pendingActors.filter(actor => actor.type === ActorEnum.ENEMY);
             const newProjectiles = world.pendingActors.filter(actor => actor.type === ActorEnum.PROJECTILE);
+
+            console.log("=== Fin du Tick ===");
             
             return {
                 ...world,
-                player: updatedPlayer,
+                player: updatedPlayer ?? world.player, // Si null, garder l'ancien
                 enemies: [...updatedEnemies, ...newEnemies],
                 projectiles: [...updatedProjectiles, ...newProjectiles],
-                pendingActors: [] // Réinitialiser la file d'attente
+                pendingActors: newPendingActors // Les nouveaux acteurs seront traités au prochain tick
             };
         },
 
@@ -225,7 +215,6 @@ function createWorld(): World {
 
 export {
     World,
-    Runtime,
     createWorld,
     //shootProjectiles,
     // tickEnnemies,

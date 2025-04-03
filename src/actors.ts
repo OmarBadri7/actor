@@ -14,7 +14,7 @@ type Actor = {
     actions: {
         [key: string]: (a: Actor, ...rest: any) => Actor | null;  // The actions that the actor will respond to
     };
-    update:(actor : Actor) => Actor;                            // Handles the actor list of messages
+    update:(actor: Actor)=> { updatedActor: Actor | null, newActors: Actor[] };                            // Handles the actor list of messages
     // and returns a new updated actor with an empty mailbox
 }
 
@@ -35,12 +35,12 @@ function makeEmptyActor(): Actor{
         mailbox: [],
         lastMessageIndex: -1, // ou 0 si tu veux dire "aucun message lu"
         actions: {},
-        update: (actor) => ({ ...actor, mailbox: [] }) // retourne l'acteur sans messages
+        update: (actor) => ({updatedActor: { ...actor, mailbox: []}, newActors: []}) // retourne l'acteur sans messages
       };
 }
 
 
-function make_actor(p: Position, type: ActorEnum, addActor: (world: World, actor: Actor) => World): Actor {
+function make_actor(p: Position, type: ActorEnum): Actor {
 
     const mailbox: Message[] = [];
     const health = (p.y === 0) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
@@ -54,24 +54,29 @@ function make_actor(p: Position, type: ActorEnum, addActor: (world: World, actor
         target.mailbox.push(m);  // ajoute le message à la mailbox du destinataire
     }
 
-    function update(actor: Actor): Actor{
-        function processMessages(actor: Actor, index: number): Actor{   // besoin d'une fonction interne car index est comme un accumulateur
+    function update(actor: Actor): { updatedActor: Actor | null, newActors: Actor[] } {
+        function processMessages(actor: Actor, index: number, newActors: Actor[]): { updatedActor: Actor | null, newActors: Actor[] } {   // besoin d'une fonction interne car index est comme un accumulateur
             if (index >= actor.mailbox.length){
-                return {...actor, lastMessageIndex: actor.mailbox.length - 1};
+                return {updatedActor : {...actor, lastMessageIndex: actor.mailbox.length - 1, mailbox: []}, newActors};
             }
 
             const m = actor.mailbox[index];
 
             if (!(m.key in actor.actions)){
-                return processMessages(actor, index + 1);
+                return processMessages(actor, index + 1, newActors);
             }
 
             const result = actor.actions[m.key](actor, ...m.params);
-            if (result === null) return actor;      // acteur détruit
-            return processMessages(result, index + 1);
+            if (result === null) return {updatedActor: {...actor}, newActors};      // acteur détruit
+
+                    // Si l'action "spawn" est utilisée, le second paramètre est un nouvel acteur
+            if (m.key === "spawn") {
+                return processMessages(result, index + 1, [...newActors, m.params[0]]);
+            }
+            return processMessages(result, index + 1, newActors);
 
         }
-        return processMessages(actor, actor.lastMessageIndex);
+        return processMessages(actor, actor.lastMessageIndex, []);
     }
 
 
@@ -97,14 +102,14 @@ function make_actor(p: Position, type: ActorEnum, addActor: (world: World, actor
     const create = (a: Actor): Actor => {
         return {
             ...a,
-            mailbox: [...a.mailbox, { key: "create", params: [a] }]
+            mailbox: [...a.mailbox, { key: "spawn", params: [a] }]
         };
     }
 
-    const shoot = (a: Actor, world: World): Actor => {
-        const newActor = make_actor({ x: a.location.x, y: a.location.y + 1 }, ActorEnum.PROJECTILE, addActor);
-        return newActor;
-    };
+    // const shoot = (a: Actor, world: World): Actor => {
+    //     const newActor = make_actor({ x: a.location.x, y: a.location.y + 1 }, ActorEnum.PROJECTILE);
+    //     return newActor;
+    // };
 
 
 
@@ -142,12 +147,12 @@ function sendMessageIntoMailbox(sender: Actor, receiver: Actor, m: Message): Act
     return receiver;
 }
 
-function tickAndUpdateOnlyOneActor(actor: Actor): Actor {
-    const tickMessage: Message = { key: "tick", params: [] };
-    actor.send(actor, tickMessage);
-    return actor.update(actor);
-}
+// function tickAndUpdateOnlyOneActor(actor: Actor): Actor {
+//     const tickMessage: Message = { key: "tick", params: [] };
+//     actor.send(actor, tickMessage);
+//     return actor.update(actor);
+// }
 
 
-export {Actor,ActorEnum, make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor, makeEmptyActor};
+export {Actor,ActorEnum, make_actor, sendMessageIntoMailbox, makeEmptyActor};
 
