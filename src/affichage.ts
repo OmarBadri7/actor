@@ -164,11 +164,11 @@ function renderGameContent() {
 
 
     //dessiner les lasers
-    lasers.forEach(laser => {
+    world.projectiles.forEach(laser => {
         gameBuffer.put(
             {
-                x: laser.x,
-                y: laser.y + 1,
+                x: laser.location.x,
+                y: laser.location.y + 1,
                 attr: { color: 'red' },  //couleur du texte
                 wrap: false,               //pas de retour à la ligne automatique
                 dx: 0,                     //pas de décalage en x
