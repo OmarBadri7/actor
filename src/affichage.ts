@@ -268,12 +268,12 @@ t.terminal.on('key', (name: string) => {
     const centerX = world.player.location.x + Math.floor(spaceshipWidth / 2) - 1;
 
     if (name === 'LEFT' && world.player.location.x > 0) { 
-        const message: Message.Message = { key : "move", params : [{x : world.player.location.x - moveSpeed, y : world.player.location.y}]};
+        const message: Message.Message = { key : "move", params : [{x : -moveSpeed, y : 0}]};
         world = world.sendMessageToParticular(world, world.player, message);
         spaceshipX = world.player.location.x; // Keep spaceshipX in sync
     }
     if (name === 'RIGHT' && world.player.location.x < game_width - moveSpeed) {
-        const message: Message.Message = { key : "move", params : [{x : world.player.location.x + moveSpeed, y : world.player.location.y}]};
+        const message: Message.Message = { key : "move", params : [{x : moveSpeed, y : 0}]};
         world = world.sendMessageToParticular(world, world.player, message);
         spaceshipX = world.player.location.x; // Keep spaceshipX in sync
     }
