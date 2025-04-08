@@ -142,10 +142,17 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         };
     };
 
-    // const shoot = (a: Actor, world: World): Actor => {
-    //     const newActor = make_actor({ x: a.location.x, y: a.location.y + 1 }, ActorEnum.PROJECTILE);
-    //     return newActor;
-    // };
+    
+    const shoot = (a: Actor): Actor => {
+        const projectileDirection = { x: 0, y: 1 }; // vers le haut par exemple
+        const newPosition = position_add(a.location, projectileDirection);
+    
+        const projectile = make_actor(newPosition, ActorEnum.PROJECTILE);
+        return {
+            ...a,
+            mailbox: [...a.mailbox, { key: "spawn", params: [projectile] }]
+        };
+    };
 
 
 
@@ -155,7 +162,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         mailbox,
         lastMessageIndex,
         send,
-        actions: { "move" : move, "collide" : collide, "tick": tick },
+        actions: { "move" : move, "collide" : collide, "tick": tick, "shoot": shoot },
         update,
         type,
     };
@@ -166,12 +173,6 @@ function make_actor(p: Position, type: ActorEnum): Actor {
 
 
 
-//Fonction qui update indépendemment du tick
-// Vu qu'on va l'utiliser que pour le message move, autant l'appeler move ?
-// function sendMessage(actor: Actor, m: Message): Actor {
-//     actor.send(m);
-//     return actor.update(actor);
-// }
 
 
 // function sendMessageIntoMailbox(actor: Actor, m: Message): Actor {
