@@ -1,4 +1,4 @@
-import { Position, makePosition } from "../src/position.js";
+import { Position} from "../src/position.js";
 import { ActorEnum, make_actor, sendMessageIntoMailbox, tickAndUpdateOnlyOneActor } from "../src/actors.js";
 import { Message } from "../src/message.js";
 
