@@ -55,7 +55,8 @@ function make_actor(p: Position, type: ActorEnum): Actor {
     }
 
     function update(actor: Actor): { updatedActor: Actor | null, newActors: Actor[] } {
-        function processMessages(actor: Actor, index: number, newActors: Actor[]): { updatedActor: Actor | null, newActors: Actor[] } {   // besoin d'une fonction interne car index est comme un accumulateur
+        // besoin d'une fonction interne car index est comme un accumulateur
+        function processMessages(actor: Actor, index: number, newActors: Actor[]): { updatedActor: Actor | null, newActors: Actor[] } { 
             if (index >= actor.mailbox.length){
                 return {updatedActor : {...actor, lastMessageIndex: actor.mailbox.length - 1, mailbox: []}, newActors};
             }

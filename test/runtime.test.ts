@@ -1,7 +1,7 @@
 import { Actor, ActorEnum, make_actor } from "../src/actors.js";
 import { Position} from "../src/position.js";
 import { Message } from "../src/message.js";
-import { World, Runtime, createWorld } from "../src/runtime.js";
+import { World, createWorld } from "../src/runtime.js";
 
 
 
