@@ -144,12 +144,13 @@ function createWorld(): World {
             .filter(enemy => enemy !== null)
             .map(enemy => enemy!.update({
                 ...enemy!,
-                mailbox: [...enemy!.mailbox, tickMessage]
+                mailbox: [...enemy!.mailbox, {key: "move", params : [{x: 0, y : -1}]}, tickMessage]
             }));
 
             const updatedProjectilesData = world.projectiles.map(proj =>
                 proj.update({
                     ...proj,
+                    // *************************** A FAIRE ****************************
                     mailbox: [...proj.mailbox, tickMessage]
                 })
             );

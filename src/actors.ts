@@ -58,7 +58,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         // besoin d'une fonction interne car index est comme un accumulateur
         function processMessages(actor: Actor, index: number, newActors: Actor[]): { updatedActor: Actor | null, newActors: Actor[] } { 
             if (index >= actor.mailbox.length){
-                return {updatedActor : {...actor, lastMessageIndex: actor.mailbox.length - 1, mailbox: []}, newActors};
+                return {updatedActor : {...actor, lastMessageIndex: actor.mailbox.length - 1, mailbox: actor.mailbox}, newActors};
             }
 
             const m = actor.mailbox[index];
@@ -79,6 +79,41 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         }
         return processMessages(actor, actor.lastMessageIndex, []);
     }
+
+    // function update(actor: Actor): { updatedActor: Actor | null, newActors: Actor[] } {
+    //     const newMessages = actor.mailbox.slice(actor.lastMessageIndex + 1);
+    //     let currentActor: Actor | null = actor;
+    //     let newActors: Actor[] = [];
+    //
+    //     for (const message of newMessages) {
+    //         if (!currentActor || !(message.key in currentActor.actions)) continue;
+    //
+    //         const result = currentActor.actions[message.key](currentActor, ...message.params);
+    //         if (result === null) {
+    //             currentActor = null;
+    //             break;
+    //         }
+    //
+    //         if (message.key === "spawn") {
+    //             newActors.push(message.params[0]);
+    //         }
+    //
+    //         currentActor = result;
+    //     }
+    //
+    //     if (currentActor === null) {
+    //         return { updatedActor: null, newActors };
+    //     }
+    //
+    //     return {
+    //         updatedActor: {
+    //             ...currentActor,
+    //             lastMessageIndex: actor.mailbox.length - 1, // ← important : on marque jusqu’où on a lu
+    //             mailbox: actor.mailbox                    // ← on conserve la mailbox intacte
+    //         },
+    //         newActors
+    //     };
+    // }
 
 
     const move = (a: Actor, dx: Position): Actor => {

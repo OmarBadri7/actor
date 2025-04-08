@@ -3,25 +3,24 @@
 import { default as t } from 'terminal-kit';
 
 import * as Actors from "../src/actors.js";
-import * as Runtime from "../src/runtime.js";
+import * as R from "../src/runtime.js";
 import * as Position from "../src/position.js";
 import * as Affichage from "./affichage_v2.js";
 
 
+let world: R.World = R.createWorld();
 
-function create_players(): Runtime.World {
-const World = Runtime.createWorld();
-World.player = Actors.make_actor({ x: Affichage.spaceshipX, y: Affichage.spaceshipY}, Actors.ActorEnum.PLAYER);
-return World;
-}
+world.enemies = Array.from({ length: 20 }, (_, index) => 
+                            Actors.make_actor({ x: index, y: 20 }, Actors.ActorEnum.ENEMY)
+                            );
 
-const middle = Math.floor(Affichage.game_widht/2);
- 
-// function create_ennemies(): Runtime.World {
-    
-// }
+
+
 
 setInterval(() => {
-
-},100);
+    world.enemies.forEach((enemy, index) => {
+        console.log(`Enemy ${index + 1}:`, enemy);
+    });
+    world = world.tick(world); // très important : passer `world` en argument
+}, 1000);
 
