@@ -107,6 +107,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         };
     };
 
+    
     const shoot = (a: Actor): Actor => {
         const projectileDirection = { x: 0, y: 1 }; // vers le haut par exemple
         const newPosition = position_add(a.location, projectileDirection);
@@ -137,12 +138,6 @@ function make_actor(p: Position, type: ActorEnum): Actor {
 
 
 
-//Fonction qui update indépendemment du tick
-// Vu qu'on va l'utiliser que pour le message move, autant l'appeler move ?
-// function sendMessage(actor: Actor, m: Message): Actor {
-//     actor.send(m);
-//     return actor.update(actor);
-// }
 
 
 // function sendMessageIntoMailbox(actor: Actor, m: Message): Actor {
