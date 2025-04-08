@@ -149,7 +149,6 @@ function createWorld(): World {
             const updatedProjectilesData = world.projectiles.map(proj =>
                 proj.update({
                     ...proj,
-                    // *************************** A FAIRE ****************************
                     mailbox: [...proj.mailbox, {key: "move", params : [{x: 0, y : -1}]}, tickMessage]
                 })
             );
