@@ -278,31 +278,15 @@ t.terminal.on('key', (name: string) => {
         spaceshipX = world.player.location.x; // Keep spaceshipX in sync
     }
     if (name === ' ') {
-        lasers.push({
-            x: centerX,
-            y: world.player.location.y - 1
-        });
+        //tirer un laser
+        const laserX : Message.Message = { key : "shoot", params: [] };
+        world = world.sendMessageToParticular(world, world.player, laserX);
     }
     if (name === 'CTRL_C') process.exit();
 });
 
 //mise à jour du jeu
 function update() {
-    //déplacer les lasers vers le haut
-    lasers = lasers.map(laser => ({ ...laser, y: laser.y - 1 }))
-        .filter(laser => laser.y > 0);
-
-    // //déplacer les ennemis vers le bas
-    // enemyMoveCounter++;
-    // if (enemyMoveCounter % 5 === 0) {  //adjust speed by changing this number (higher = slower)
-    //     world.enemies.map(enemy => {
-    //         if (enemy) {
-    //             const message: Message.Message = { key : "move", params : [{x : enemy.location.x, y : enemy.location.y + 1}]};
-    //             return world.sendMessageToParticular(world, enemy, message);
-    //         }
-    //         return enemy;
-    //     });
-    // }
     world = world.tick(world);
     render();
 }
