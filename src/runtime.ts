@@ -150,7 +150,7 @@ function createWorld(): World {
                 proj.update({
                     ...proj,
                     // *************************** A FAIRE ****************************
-                    mailbox: [...proj.mailbox, tickMessage]
+                    mailbox: [...proj.mailbox, {key: "move", params : [{x: 0, y : -1}]}, tickMessage]
                 })
             );
 
