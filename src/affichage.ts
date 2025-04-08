@@ -248,17 +248,18 @@ function render() {
 
 //************************ GAME SETUP *******************************//
 t.terminal.clear();
-t.terminal.hideCursor();
+
 
 let world = Runtime.createWorld();
 world.player = Actors.make_actor({ x: spaceshipX , y: spaceshipY}, Actors.ActorEnum.PLAYER);
 
 //création des ennemis
+const enemyStartX = Math.floor(game_width / 2) - 45; // Center point minus half the total width of enemies
 for (let i = 0; i < 10; ++i) {
-    world.enemies.push(Actors.make_actor({ x: game_width / 2 - 30 + 10*i, y: 0 }, Actors.ActorEnum.ENEMY));
+    world.enemies.push(Actors.make_actor({ x: enemyStartX + 10*i, y: 0 }, Actors.ActorEnum.ENEMY));
 }
 for (let j = 0; j < 10; ++j) {
-    world.enemies.push(Actors.make_actor({ x: game_width / 2 - 30 + 10*j, y: 10 }, Actors.ActorEnum.ENEMY));
+    world.enemies.push(Actors.make_actor({ x: enemyStartX + 10*j, y: 10 }, Actors.ActorEnum.ENEMY));
 }
 
 //gestion du clavier
@@ -291,22 +292,17 @@ function update() {
     lasers = lasers.map(laser => ({ ...laser, y: laser.y - 1 }))
         .filter(laser => laser.y > 0);
 
-    //déplacer les ennemis vers le bas
-    enemyMoveCounter++;
-    if (enemyMoveCounter % 5 === 0) {  //adjust speed by changing this number (higher = slower)
-        // world.enemies = world.enemies.map(enemy => {
-        //     if (enemy) {
-        //         return {
-        //             ...enemy,
-        //             location: {
-        //                 ...enemy.location,
-        //                 y: enemy.location.y + 1
-        //             }
-        //         };
-        //     }
-        //     return enemy;
-        // }).filter(enemy => enemy && enemy.location.y < game_height);
-    }
+    // //déplacer les ennemis vers le bas
+    // enemyMoveCounter++;
+    // if (enemyMoveCounter % 5 === 0) {  //adjust speed by changing this number (higher = slower)
+    //     world.enemies.map(enemy => {
+    //         if (enemy) {
+    //             const message: Message.Message = { key : "move", params : [{x : enemy.location.x, y : enemy.location.y + 1}]};
+    //             return world.sendMessageToParticular(world, enemy, message);
+    //         }
+    //         return enemy;
+    //     });
+    // }
     world = world.tick(world);
     render();
 }
