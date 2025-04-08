@@ -134,7 +134,6 @@ function createWorld(): World {
         },
 
         tick: (world: World) : World => {
-            console.log("=== Tick ===");
             const tickMessage: Message = { key: "tick", params: [] };
 
             // Appliquer update() à chaque acteur
@@ -170,7 +169,6 @@ function createWorld(): World {
             const newEnemies = world.pendingActors.filter(actor => actor.type === ActorEnum.ENEMY);
             const newProjectiles = world.pendingActors.filter(actor => actor.type === ActorEnum.PROJECTILE);
 
-            console.log("=== Fin du Tick ===");
             
             return {
                 ...world,
