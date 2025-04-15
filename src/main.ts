@@ -8,7 +8,7 @@ import * as Message from "../src/message.js"
 import * as Position from "../src/position.js";
 
 
-let world: R.World = R.createWorld();
+let world: R.World = R.createWorld(0);
 
 world.enemies = Array.from({ length: 20 }, (_, index) => 
                             Actors.make_actor({ x: index, y: 20 }, Actors.ActorEnum.ENEMY)

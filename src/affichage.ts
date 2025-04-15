@@ -250,18 +250,7 @@ function render() {
 t.terminal.clear();
 
 
-let world = Runtime.createWorld();
-world.player = Actors.make_actor({ x: spaceshipX , y: spaceshipY}, Actors.ActorEnum.PLAYER);
-
-//création des ennemis
-const enemyStartX = Math.floor(game_width / 2) - 45; // Center point minus half the total width of enemies
-for (let i = 0; i < 10; ++i) {
-    world.enemies.push(Actors.make_actor({ x: enemyStartX + 10*i, y: 0 }, Actors.ActorEnum.ENEMY));
-}
-for (let j = 0; j < 10; ++j) {
-    world.enemies.push(Actors.make_actor({ x: enemyStartX + 10*j, y: 5 }, Actors.ActorEnum.ENEMY));
-}
-
+let world = Runtime.generate_level(0);
 //gestion du clavier
 t.terminal.grabInput(true);
 t.terminal.on('key', (name: string) => {
@@ -290,7 +279,13 @@ function update() {
     world = world.tick(world);
     render();
 }
-
+ 
 
 //start game loop
 setInterval(update, 100);
+
+export {
+    spaceshipX,
+    spaceshipY,
+    game_width 
+}

@@ -1,10 +1,11 @@
 import { Actor, ActorEnum, make_actor } from "./actors.js";
 import { Position } from "./position";
 import { Message } from "./message.js";
-
+import { spaceshipX, spaceshipY, game_width } from "./affichage.js";
 
 
 type World = {
+    level: number;
     player: Actor;
     enemies: (Actor | null)[];
     projectiles : Actor[];
@@ -17,17 +18,20 @@ type World = {
     updateActor: (world: World, actor: Actor) => { updatedActor: Actor | null, newActors: Actor[] };
     tick: (world: World) => World;
     queueNewActor: (world: World, actor: Actor) => World;
+    GoToNextLevel: (world: World, level: number) => World;
     //queueNewActor : (actor: Actor) => void;
 }
 
 
-function createWorld(): World {
+function createWorld(world_level: number): World {
+    const level = world_level;
     const enemies: (Actor | null)[] = [];
     const projectiles: Actor[] = [];
     const player: Actor = make_actor({ x: 0, y: 0 }, ActorEnum.PLAYER);
     const pendingActors: Actor[] = [];
 
     return {
+        level: level,
         player: player,
         enemies: enemies,
         projectiles: projectiles,
@@ -143,7 +147,7 @@ function createWorld(): World {
             .filter(enemy => enemy !== null)
             .map(enemy => enemy!.update({
                 ...enemy!,
-                mailbox: [...enemy!.mailbox, {key: "move", params : [{x: 0, y : 0.25}]}, tickMessage]
+                mailbox: [...enemy!.mailbox, {key: "move", params : [paramsMoveLevel(world_level)]}, tickMessage]
             }));
 
             const updatedProjectilesData = world.projectiles.map(proj =>
@@ -179,10 +183,37 @@ function createWorld(): World {
             };
         },
 
+        GoToNextLevel: (World: World, level: number): World => {
+            return generate_level(World.level + 1);
+        }
+
     };
 }
 
+function generate_level(level: number): World {
+    let complet_world = createWorld(0);
+    if (level === 0){
+        let world = createWorld(0);
+        world.player = make_actor({ x: spaceshipX , y: spaceshipY}, ActorEnum.PLAYER);
+        const enemyStartX = Math.floor(game_width / 2) - 45; // Center point minus half the total width of enemies
+    for (let i = 0; i < 10; ++i) {
+        world.enemies.push(make_actor({ x: enemyStartX + 10*i, y: 0 }, ActorEnum.ENEMY));
+    }
+    for (let j = 0; j < 10; ++j) { 
+        world.enemies.push(make_actor({ x: enemyStartX + 10*j, y: 5 }, ActorEnum.ENEMY));
+    }
+    complet_world = {...world};
+    }
+    return complet_world;
+}
 
+function paramsMoveLevel(level: number): Position{
+    let position = {x: 0, y : 0.25};
+    if(level === 0){
+        return position;
+    }
+    return position;
+}
 
 /* 
     les tirs se feront forcémment en vertical
@@ -213,6 +244,7 @@ function createWorld(): World {
 export {
     World,
     createWorld,
+    generate_level
     //shootProjectiles,
     // tickEnnemies,
 };
