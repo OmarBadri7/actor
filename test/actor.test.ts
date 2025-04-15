@@ -65,6 +65,5 @@ describe('Stack test suite', () => {
         expect(actor.mailbox).toStrictEqual(expected_message);
     });
 
-
 });
 

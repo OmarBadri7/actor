@@ -1,7 +1,7 @@
-import { Actor, ActorEnum, make_actor } from "./actors.js";
-import { Position } from "./position";
-import { Message } from "./message.js";
-import { spaceshipX, spaceshipY, game_width } from "./affichage.js";
+import { Actor, ActorEnum, make_actor } from "#src/actors.js";
+import { Position } from "#src/position";
+import { Message } from "#src/message.js";
+import { spaceshipX, spaceshipY, game_width } from "#src/affichage.js";
 
 
 type World = {
@@ -17,9 +17,7 @@ type World = {
     detectCollision: (world: World) => World;
     updateActor: (world: World, actor: Actor) => { updatedActor: Actor | null, newActors: Actor[] };
     tick: (world: World) => World;
-    queueNewActor: (world: World, actor: Actor) => World;
     GoToNextLevel: (world: World, level: number) => World;
-    //queueNewActor : (actor: Actor) => void;
 }
 
 
@@ -99,8 +97,9 @@ function createWorld(world_level: number): World {
             const newWorld : World = {...world};
             // Récupérer tous les acteurs (sans null)
             const allActors: Actor[] = [
-                { ...newWorld.player! }, 
-                ...newWorld.enemies.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }))
+                { ...newWorld.player }, 
+                ...newWorld.enemies.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor })),
+                ...newWorld.projectiles.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }))
             ];
             const positionMap = new Map<string, Actor[]>();
             allActors.forEach((actor) => {
@@ -119,19 +118,19 @@ function createWorld(world_level: number): World {
                 }
                 return actor;
             });
+            // Reconstituer le world à partir des acteurs mis à jour
+            const player = updatedActors.find(a => a.type === ActorEnum.PLAYER)!;
+            const enemies = updatedActors.filter(a => a.type === ActorEnum.ENEMY);
+            const projectiles = updatedActors.filter(a => a.type === ActorEnum.PROJECTILE);
+
             return {
                 ...newWorld,
-                player: updatedActors[0],
-                enemies: updatedActors.slice(1),
+                player,
+                enemies,
+                projectiles
             };
         },
 
-        queueNewActor: (world: World, actor: Actor): World => {
-            return {
-                ...world,
-                pendingActors: [...world.pendingActors, actor]
-            };
-        },
 
         updateActor: (world: World, actor: Actor): { updatedActor: Actor | null, newActors: Actor[] } => {
             return actor.update(actor);
@@ -149,7 +148,7 @@ function createWorld(world_level: number): World {
                 ...enemy!,
                 mailbox: [...enemy!.mailbox, {key: "move", params : [paramsMoveLevel(world_level)]}, tickMessage]
             }));
-
+            
             const updatedProjectilesData = world.projectiles.map(proj =>
                 proj.update({
                     ...proj,
@@ -162,6 +161,7 @@ function createWorld(world_level: number): World {
             const updatedEnemies = updatedEnemiesData.map(e => e.updatedActor).filter(Boolean) as Actor[];
             const updatedProjectiles = updatedProjectilesData.map(p => p.updatedActor).filter(Boolean) as Actor[];
 
+
             // Récupérer les nouveaux acteurs créés par l'update()
             const newPendingActors = [
                 ...updatedPlayerData.newActors,
@@ -169,11 +169,12 @@ function createWorld(world_level: number): World {
                 ...updatedProjectilesData.flatMap(p => p.newActors)
             ];
 
+
+            // console.log(newPendingActors);
             // classer pendingActors en les ajoutant dans la bonne liste
             const newEnemies = world.pendingActors.filter(actor => actor.type === ActorEnum.ENEMY);
             const newProjectiles = world.pendingActors.filter(actor => actor.type === ActorEnum.PROJECTILE);
 
-            
             return {
                 ...world,
                 player: updatedPlayer ?? world.player, // Si null, garder l'ancien
