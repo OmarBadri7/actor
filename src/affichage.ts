@@ -99,7 +99,7 @@ const stars = Array.from({ length: 100 }, () => ({
 
 
 //stocker tirs et ennemis
-let lasers: { x: number; y: number }[] = [];
+// let lasers: { x: number; y: number }[] = [];
 
 
 //rendering functions
