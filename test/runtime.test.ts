@@ -55,7 +55,7 @@ describe('World Tests', () => {
 
         world = world.sendMessageToAll(world, message);
 
-        expect(world.player.mailbox).toContainEqual(message);
+        expect(world.player!.mailbox).toContainEqual(message);
         expect(world.enemies[0]?.mailbox).toContainEqual(message);
         console.log("sendMessageToAll ok");
     });
@@ -77,6 +77,13 @@ describe('World Tests', () => {
     });
 
     test('tick should call update and clear mailbox', () => {
+
+        const enemy1 = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
+        const enemy2 = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
+
+        world = world.addActor(world, enemy1);
+        world = world.addActor(world, enemy2);
+
         const message: Message = { key: "tick", params: [] };
         const message0: Message = { key: "move", params: [{x: 1, y: 0}] };
         const message1: Message = { key: "move", params: [{x: 1, y: 0}] };
@@ -84,10 +91,24 @@ describe('World Tests', () => {
         world = world.sendMessageToParticular(world, world.player, message0);
         world = world.sendMessageToParticular(world, world.player, message1);
         world = world.sendMessageToParticular(world, world.player, message2);
+
+        world = world.sendMessageToParticular(world, world.enemies[0]!, message1);
+        world = world.sendMessageToParticular(world, world.enemies[1]!, message1);
+
+
+        expect(world.enemies[0]?.mailbox).toContainEqual(message1);
+        expect(world.enemies[1]?.mailbox).toContainEqual(message1);
+
+
         world = world.tick(world);
+
+
+        expect(world.enemies[0]?.mailbox.length).toEqual(0);
+        expect(world.enemies[1]?.mailbox.length).toEqual(0);
         
-        expect(world.player.location).toEqual({x :2, y: 0});
-        expect(world.player.health).toBe(75);
+        expect(world.player!.location).toEqual({x :2, y: 0});
+        expect(world.player!.health).toBe(75);
+        expect(world.player!.mailbox.length).toEqual(0);
         console.log("tick ok ");
     });
 });

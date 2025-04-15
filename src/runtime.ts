@@ -79,7 +79,7 @@ function createWorld(): World {
         sendMessageToAll: (world: World, message: Message): World => {
             return {
                 ...world,
-                player: { ...world.player, mailbox: [...world.player.mailbox, message] },
+                player: { ...world.player!, mailbox: [...(world.player?.mailbox ?? []), message] },
                 enemies: world.enemies.map(enemy =>
                                             enemy !== null 
                                             ? { ...enemy, mailbox: [...enemy.mailbox, message] } 
@@ -95,7 +95,7 @@ function createWorld(): World {
             const newWorld : World = {...world};
             // Récupérer tous les acteurs (sans null)
             const allActors: Actor[] = [
-                { ...newWorld.player }, 
+                { ...newWorld.player! }, 
                 ...newWorld.enemies.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }))
             ];
             const positionMap = new Map<string, Actor[]>();
@@ -137,7 +137,7 @@ function createWorld(): World {
             const tickMessage: Message = { key: "tick", params: [] };
 
             // Appliquer update() à chaque acteur
-            const updatedPlayerData = world.player.update({ ...world.player, mailbox: [...world.player.mailbox, tickMessage] });
+            const updatedPlayerData = world.player!.update({ ...world.player!, mailbox: [...(world.player?.mailbox ?? []), tickMessage] });
 
             const updatedEnemiesData = world.enemies
             .filter(enemy => enemy !== null)
