@@ -187,13 +187,15 @@ function createWorld(world_level: number): World {
             // - nouveaux états des joueurs, ennemis, projectiles
             // - pendingActors remis à ceux créés pendant ce tick (donc spawnera le tick suivant)
 
-            return {
+            const tickedWorld : World = {
                 ...world,
                 player: updatedPlayer ?? world.player,
                 enemies: updatedEnemies,
                 projectiles: updatedProjectiles,
                 pendingActors: newPendingActors,
-            };
+            } 
+
+            return world.detectCollision(tickedWorld);
         },
 
         GoToNextLevel: (World: World, level: number): World => {
@@ -228,36 +230,10 @@ function paramsMoveLevel(level: number): Position{
     return position;
 }
 
-/* 
-    les tirs se feront forcémment en vertical
-*/
-// function shootProjectiles(world: World, actor: Actor): void {
-//     const newLocation: Position = { x: actor.location.x, y: actor.location.y + 1 };
-//     const projectile = make_actor(newLocation);
-//     world.queueNewActor(projectile);
-// }
-
-
-
-
-
-// function tickEnnemies(world: World): World {
-//     const newWorld: World = {
-//         ...world, 
-//         ennemies: world.ennemies
-//         .map((el) => el.actions["move"](el, {x: 0, y: -1}))
-//         .filter((el) => el !== null)
-//     };    
-//     return newWorld;
-// }
-
-
 
 
 export {
     World,
     createWorld,
     generate_level
-    //shootProjectiles,
-    // tickEnnemies,
 };
