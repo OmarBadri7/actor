@@ -187,13 +187,15 @@ function createWorld(world_level: number): World {
             // - nouveaux états des joueurs, ennemis, projectiles
             // - pendingActors remis à ceux créés pendant ce tick (donc spawnera le tick suivant)
 
-            return {
+            const tickedWorld : World = {
                 ...world,
                 player: updatedPlayer ?? world.player,
                 enemies: updatedEnemies,
                 projectiles: updatedProjectiles,
                 pendingActors: newPendingActors,
-            };
+            } 
+
+            return world.detectCollision(tickedWorld);
         },
 
         GoToNextLevel: (World: World, level: number): World => {
