@@ -123,11 +123,18 @@ function createWorld(world_level: number): World {
             const enemies = updatedActors.filter(a => a.type === ActorEnum.ENEMY);
             const projectiles = updatedActors.filter(a => a.type === ActorEnum.PROJECTILE);
 
+            // console.log(player);
+            // console.log(enemies);
+
+            // console.log(enemies.forEach(el => {
+            //     el.mailbox;
+            // }));
+
             return {
-                ...newWorld,
-                player,
-                enemies,
-                projectiles
+                ...world,
+                player: player,
+                enemies: enemies,
+                projectiles: projectiles,
             };
         },
 
