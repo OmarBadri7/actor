@@ -1,7 +1,7 @@
-import { Actor, ActorEnum, make_actor } from "./actors.js";
-import { Position } from "./position";
-import { Message } from "./message.js";
-import { spaceshipX, spaceshipY, game_width } from "./affichage.js";
+import { Actor, ActorEnum, make_actor } from "#src/actors.js";
+import { Position } from "#src/position";
+import { Message } from "#src/message.js";
+import { spaceshipX, spaceshipY, game_width } from "#src/affichage.js";
 
 
 type World = {
