@@ -9,8 +9,8 @@ eslint:
 test:
 	NODE_OPTIONS="$$NODE_OPTIONS --experimental-vm-modules" npx jest --coverage -c jest.config.ts
 
-run:
-	echo "Run one game"
+run: build
+	node dist/src/affichage.js
 
 watch:
 	npx tsc -w -p tsconfig.json
