@@ -133,51 +133,63 @@ function createWorld(): World {
             return actor.update(actor);
         },
 
-        tick: (world: World) : World => {
+        tick: (world: World): World => {
             const tickMessage: Message = { key: "tick", params: [] };
 
-            // Appliquer update() à chaque acteur
-            const updatedPlayerData = world.player!.update({ ...world.player!, mailbox: [...(world.player?.mailbox ?? []), tickMessage] });
+            // 1) D’abord on intègre les pendingActors de l’ancien tick aux listes appropriées :
+            const newEnemiesFromPending = world.pendingActors.filter(a => a.type === ActorEnum.ENEMY);
+            const newProjectilesFromPending = world.pendingActors.filter(a => a.type === ActorEnum.PROJECTILE);
 
-            const updatedEnemiesData = world.enemies
-            .filter(enemy => enemy !== null)
-            .map(enemy => enemy!.update({
-                ...enemy!,
-                mailbox: [...enemy!.mailbox, {key: "move", params : [{x: 0, y : 0.25}]}, tickMessage]
-            }));
+            const allEnemies = [...world.enemies.filter(e => e !== null), ...newEnemiesFromPending];
+            const allProjectiles = [...world.projectiles, ...newProjectilesFromPending];
 
-            const updatedProjectilesData = world.projectiles.map(proj =>
+            // // 2) Ensuite on vide pendingActors car on les a déplacés
+            // const pendingActorsCleared: Actor[] = [];
+
+            // ************************************** UPDATE TOUS LES ACTEURS ******************************************
+            // 3) Puis on applique l’update() sur tous les acteurs avec le message tick (et eventuels moves)
+            const updatedPlayerData = world.player!.update({
+                ...world.player!,
+                mailbox: [...(world.player.mailbox ?? []), tickMessage]
+            });
+
+            const updatedEnemiesData = allEnemies.map(enemy =>
+                enemy.update({
+                    ...enemy,
+                    mailbox: [...enemy.mailbox, { key: "move", params: [{ x: 0, y: 0.25 }] }, tickMessage]
+                }));
+
+            const updatedProjectilesData = allProjectiles.map(proj =>
                 proj.update({
                     ...proj,
-                    mailbox: [...proj.mailbox, {key: "move", params : [{x: 0, y : -1}]}, tickMessage]
-                })
-            );
+                    mailbox: [...proj.mailbox, { key: "move", params: [{ x: 0, y: -1 }] }, tickMessage]
+                }));
 
-            // Récupérer les acteurs mis à jour (sans ceux qui sont null)
+            // 4) On collecte les acteurs mis à jour (filtrés null)
             const updatedPlayer = updatedPlayerData.updatedActor;
             const updatedEnemies = updatedEnemiesData.map(e => e.updatedActor).filter(Boolean) as Actor[];
             const updatedProjectiles = updatedProjectilesData.map(p => p.updatedActor).filter(Boolean) as Actor[];
 
-            // Récupérer les nouveaux acteurs créés par l'update()
+            // 5) Et on récupère les nouveaux acteurs créés lors de cet update
+            console.log(updatedPlayerData.newActors);
             const newPendingActors = [
                 ...updatedPlayerData.newActors,
                 ...updatedEnemiesData.flatMap(e => e.newActors),
                 ...updatedProjectilesData.flatMap(p => p.newActors)
             ];
 
-            // classer pendingActors en les ajoutant dans la bonne liste
-            const newEnemies = world.pendingActors.filter(actor => actor.type === ActorEnum.ENEMY);
-            const newProjectiles = world.pendingActors.filter(actor => actor.type === ActorEnum.PROJECTILE);
+            // 6) On return un world avec :
+            // - nouveaux états des joueurs, ennemis, projectiles
+            // - pendingActors remis à ceux créés pendant ce tick (donc spawnera le tick suivant)
 
-            
             return {
                 ...world,
-                player: updatedPlayer ?? world.player, // Si null, garder l'ancien
-                enemies: [...updatedEnemies, ...newEnemies],
-                projectiles: [...updatedProjectiles, ...newProjectiles],
-                pendingActors: newPendingActors // Les nouveaux acteurs seront traités au prochain tick
+                player: updatedPlayer ?? world.player,
+                enemies: updatedEnemies,
+                projectiles: updatedProjectiles,
+                pendingActors: newPendingActors,
             };
-        },
+        }
 
     };
 }

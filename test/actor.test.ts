@@ -5,6 +5,21 @@ import { Message } from "../src/message.js";
 
 
 describe('Stack test suite', () => {
+    //
+    // test("first test", () => {
+    //     const player = make_actor({ x: 1, y: 1 }, ActorEnum.PLAYER);
+    //
+    //     const playerShoot = player.actions['shoot'](player); // doit rajouter le message "spawn"
+    //
+    //     console.log("Mailbox juste après shoot:", playerShoot!.mailbox);
+    //
+    //     // appeler update
+    //     const updateResult = playerShoot!.update(playerShoot!);
+    //
+    //     console.log("Mailbox après update:", updateResult.updatedActor?.mailbox);
+    //     console.log("New actors après update:", updateResult.newActors);
+    //
+    // });
 
     test("Raises an error if positions aren't added up V1", () => {
         const initialPosition: Position = { x: 0, y: 0 };

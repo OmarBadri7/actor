@@ -65,6 +65,8 @@ function make_actor(p: Position, type: ActorEnum): Actor {
             }
             const result = actor.actions[m.key](actor, ...m.params);
             if (result === null) return {updatedActor: null, newActors};
+            
+            // il faut quand même mettre l'action spawn dans les actions du joueur car sinon result vaudra null
             if (m.key === "spawn") {
                 return processMessages(result, index + 1, [...newActors, m.params[0]]);
             }
@@ -104,7 +106,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         };
     };
 
-
+    const spawn = (a: Actor): Actor => a; // action vide, on gère spawn dans update
 
     const actor: Actor = {
         health,
@@ -112,7 +114,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         mailbox,
         // lastMessageIndex,
         send,
-        actions: { "move" : move, "collide" : collide, "tick": tick, "shoot": shoot },
+        actions: { "move" : move, "collide" : collide, "tick": tick, "shoot": shoot, "spawn": spawn },
         update,
         type,
     };
