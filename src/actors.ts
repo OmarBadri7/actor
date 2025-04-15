@@ -10,7 +10,7 @@ type Actor = {
     location: Position;                                  // Returns the actor location (x,y)
     send: (a: Actor, m: Message) => void;                            // Send a message to an actor
     mailbox: Message[];                                   // The list of messages that the actor has received
-    lastMessageIndex: number;                            // index du message dernier message lu 
+    // lastMessageIndex: number;                            // index du message dernier message lu 
     actions: {
         [key: string]: (a: Actor, ...rest: any) => Actor | null;  // The actions that the actor will respond to
     };
@@ -33,7 +33,7 @@ function makeEmptyActor(): Actor{
         location: {x: 0, y: 0}, // Position de base
         send: (_a, _m) => {},
         mailbox: [],
-        lastMessageIndex: -1, // ou 0 si tu veux dire "aucun message lu"
+        // lastMessageIndex: -1, // ou 0 si tu veux dire "aucun message lu"
         actions: {},
         update: (actor) => ({updatedActor: { ...actor, mailbox: []}, newActors: []}) // retourne l'acteur sans messages
       };
@@ -43,7 +43,7 @@ function makeEmptyActor(): Actor{
 function make_actor(p: Position, type: ActorEnum): Actor {
 
     const mailbox: Message[] = [];
-    const health = (p.y === 0) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
+    const health = (type === ActorEnum.PLAYER) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
     const lastMessageIndex = 0;
 
     // function send(m: Message) {
@@ -55,29 +55,22 @@ function make_actor(p: Position, type: ActorEnum): Actor {
     }
 
     function update(actor: Actor): { updatedActor: Actor | null, newActors: Actor[] } {
-        // besoin d'une fonction interne car index est comme un accumulateur
-        function processMessages(actor: Actor, index: number, newActors: Actor[]): { updatedActor: Actor | null, newActors: Actor[] } { 
+        function processMessages(actor: Actor, index: number, newActors: Actor[]): { updatedActor: Actor | null, newActors: Actor[] } {
             if (index >= actor.mailbox.length){
-                return {updatedActor : {...actor, lastMessageIndex: actor.mailbox.length - 1, mailbox: actor.mailbox}, newActors};
+                return {updatedActor : {...actor, mailbox: []}, newActors};   // vider mailbox, plus besoin de lastMessageIndex
             }
-
             const m = actor.mailbox[index];
-
             if (!(m.key in actor.actions)){
                 return processMessages(actor, index + 1, newActors);
             }
-
             const result = actor.actions[m.key](actor, ...m.params);
-            if (result === null) return {updatedActor: {...actor}, newActors};      // acteur détruit
-
-                    // Si l'action "spawn" est utilisée, le second paramètre est un nouvel acteur
+            if (result === null) return {updatedActor: null, newActors};
             if (m.key === "spawn") {
                 return processMessages(result, index + 1, [...newActors, m.params[0]]);
             }
             return processMessages(result, index + 1, newActors);
-
         }
-        return processMessages(actor, actor.lastMessageIndex, []);
+        return processMessages(actor, 0, []); // commencer à l’index 0
     }
 
     const move = (a: Actor, dx: Position): Actor => {
@@ -117,7 +110,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         health,
         location: p,
         mailbox,
-        lastMessageIndex,
+        // lastMessageIndex,
         send,
         actions: { "move" : move, "collide" : collide, "tick": tick, "shoot": shoot },
         update,
