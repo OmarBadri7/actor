@@ -1,5 +1,6 @@
 import {Position, position_add} from "#src/position.js";
 import {Message} from "#src/message.js";
+// import { spaceshipX } from "#src/affichage.js";
 
 
 
@@ -96,7 +97,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
 
 
     const shoot = (a: Actor): Actor => {
-        const projectileDirection = { x: 0, y: -1 }; // vers le haut par exemple
+        const projectileDirection = { x: 2, y: -1 }; // vers le haut par exemple
         const newPosition = position_add(a.location, projectileDirection);
     
         const projectile = make_actor(newPosition, ActorEnum.PROJECTILE);
