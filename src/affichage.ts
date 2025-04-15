@@ -8,7 +8,7 @@ import * as Position from "../src/position.js";
 import * as Message from "../src/message.js";
 
 const moveSpeed = 2; //augmenter la vitesse du vaisseau
-let enemyMoveCounter = 0; //compteur pour ralentir les ennemis
+const enemyMoveCounter = 0; //compteur pour ralentir les ennemis
 
 //******************* SCREEN LAYOUT CONFIG *****************************/
 const border_chars = {
@@ -288,4 +288,4 @@ export {
     spaceshipX,
     spaceshipY,
     game_width 
-}
+};
