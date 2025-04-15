@@ -157,8 +157,8 @@ function createWorld(world_level: number): World {
             });
 
             const updatedEnemiesData = allEnemies.map(enemy =>
-                enemy.update({
-                    ...enemy,
+                enemy!.update({
+                    ...enemy!,
                     mailbox: [...enemy!.mailbox, {key: "move", params : [paramsMoveLevel(world_level)]}, tickMessage]
                 }));
 
