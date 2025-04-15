@@ -259,7 +259,7 @@ for (let i = 0; i < 10; ++i) {
     world.enemies.push(Actors.make_actor({ x: enemyStartX + 10*i, y: 0 }, Actors.ActorEnum.ENEMY));
 }
 for (let j = 0; j < 10; ++j) {
-    world.enemies.push(Actors.make_actor({ x: enemyStartX + 10*j, y: 10 }, Actors.ActorEnum.ENEMY));
+    world.enemies.push(Actors.make_actor({ x: enemyStartX + 10*j, y: 5 }, Actors.ActorEnum.ENEMY));
 }
 
 //gestion du clavier
