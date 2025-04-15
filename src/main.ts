@@ -4,7 +4,7 @@ import { default as t } from 'terminal-kit';
 
 import * as Actors from "../src/actors.js";
 import * as R from "../src/runtime.js";
-import * as Message from "../src/message.js"
+import * as Message from "../src/message.js";
 import * as Position from "../src/position.js";
 
 
