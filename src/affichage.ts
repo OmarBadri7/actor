@@ -197,6 +197,14 @@ function renderGameContent() {
     });
 }
 
+function renderStartScreen() {
+    mainScreen.fill({ char: ' ' });
+    mainScreen.put({ x: Math.floor((game_width - 10) / 2), y: Math.floor(game_height / 2) }, 'SPACE GAME');
+    mainScreen.put({ x: Math.floor((game_width - 10) / 2), y: Math.floor(game_height / 2) + 1 }, 'Press any key to start...');
+    mainScreen.put({ x: Math.floor((game_width - 10) / 2), y: Math.floor(game_height / 2) + 3 }, 'Use arrow keys to move');
+    mainScreen.put({ x: Math.floor((game_width - 10) / 2), y: Math.floor(game_height / 2) + 4 }, 'Press space to shoot');
+    mainScreen.put({ x: Math.floor((game_width - 10) / 2), y: Math.floor(game_height / 2) + 5 }, 'Press Ctrl+C to exit');
+}
 
 function renderStatusBar() {
     statusBuffer.fill({ char: ' ' });
@@ -274,7 +282,7 @@ t.terminal.on('key', (name: string) => {
 //mise à jour du jeu
 function update() {
     world = world.tick(world);
-    render();
+    render();   
 }
  
 
