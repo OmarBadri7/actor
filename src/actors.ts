@@ -96,7 +96,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
 
 
     const shoot = (a: Actor): Actor => {
-        const projectileDirection = { x: 0, y: 1 }; // vers le haut par exemple
+        const projectileDirection = { x: 0, y: -1 }; // vers le haut par exemple
         const newPosition = position_add(a.location, projectileDirection);
     
         const projectile = make_actor(newPosition, ActorEnum.PROJECTILE);
@@ -143,5 +143,11 @@ function sendMessageIntoMailbox(sender: Actor, receiver: Actor, m: Message): Act
 // }
 
 
-export {Actor,ActorEnum, make_actor, sendMessageIntoMailbox, makeEmptyActor};
+export {
+    Actor,
+    ActorEnum,
+    make_actor, 
+    sendMessageIntoMailbox, 
+    makeEmptyActor
+};
 
