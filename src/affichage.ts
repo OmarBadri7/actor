@@ -176,11 +176,11 @@ function renderGameContent() {
     });
 
     //dessiner les ennemis
-    world.enemies.forEach(enemy => {
-        if (!enemy) return; //skip null enemies
+    world.enemies
+    .filter(enemy => enemy !== null)
+    .forEach(enemy => {
         const startX = enemy.location.x - Math.floor(enemyWidth / 2);
         const startY = enemy.location.y;
-
         for (let row = 0; row < enemyHeight; row++) {
             for (let col = 0; col < enemyWidth; col++) {
                 const char = enemyArt[row][col];

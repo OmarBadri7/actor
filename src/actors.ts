@@ -82,9 +82,12 @@ function make_actor(p: Position, type: ActorEnum): Actor {
 
     const collide = (a: Actor): Actor => {
         console.log("Collision detected! The actor is damaged : -25 health.");
-        a.health -= 25;
+        // a.health -= 25;
         console.log(`Current health player: ${a.health}`);
-        return a; 
+        // return a; 
+
+        return { ...a, health: a.health-25 };
+        
     };
 
     const tick = (a: Actor): Actor | null => {
@@ -92,7 +95,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
             console.log("Actor is dead!");
             return null; // acteur détruit
         }
-        return a;
+        return { ...a};
     };
 
 

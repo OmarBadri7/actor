@@ -3,13 +3,11 @@ import { Position} from "../src/position.js";
 import { Message } from "../src/message.js";
 import { World, createWorld } from "../src/runtime.js";
 
-
-
 describe('World Tests', () => {
     let world: World;
 
     beforeEach(() => {
-        world = createWorld();
+        world = createWorld(0);
     });
 
     test('addActor should add enemy or projectile', () => {
@@ -94,20 +92,24 @@ describe('World Tests', () => {
 
         world = world.sendMessageToParticular(world, world.enemies[0]!, message1);
         world = world.sendMessageToParticular(world, world.enemies[1]!, message1);
+        world = world.sendMessageToParticular(world, world.enemies[1]!, message2);
 
 
         expect(world.enemies[0]?.mailbox).toContainEqual(message1);
         expect(world.enemies[1]?.mailbox).toContainEqual(message1);
+        expect(world.enemies[1]?.mailbox).toContainEqual(message2);
 
+        expect(world.player!.health).toBe(100);
 
         world = world.tick(world);
 
 
+        expect(world.player!.health).toBe(75);
+        expect(world.enemies[1]!).toBe(undefined);
         expect(world.enemies[0]?.mailbox.length).toEqual(0);
-        expect(world.enemies[1]?.mailbox.length).toEqual(0);
+        // expect(world.enemies[1]?.mailbox.length).toEqual(0);
         
         expect(world.player!.location).toEqual({x :2, y: 0});
-        expect(world.player!.health).toBe(75);
         expect(world.player!.mailbox.length).toEqual(0);
         console.log("tick ok ");
     });
