@@ -145,17 +145,19 @@ function renderGameContent() {
     //dessiner le vaisseau
     for (let i = 0; i < spaceshipHeight; i++) {
         for (let col = 0; col < spaceship[i].length; col++) {
-            gameBuffer.put(
-                {
-                    x: world.player.location.x + col - 1,
-                    y: world.player.location.y + i,
-                    attr: { color: 'white' },  //couleur du texte
-                    wrap: false,               //pas de retour à la ligne automatique
-                    dx: 0,                     //pas de décalage en x
-                    dy: 0                      //pas de décalage en y
-                },
-                spaceship[i][col] //caractère affiché
-            );
+            if (world.player !== null){
+                gameBuffer.put(
+                    {
+                        x: world.player.location.x + col - 1,
+                        y: world.player.location.y + i,
+                        attr: { color: 'white' },  //couleur du texte
+                        wrap: false,               //pas de retour à la ligne automatique
+                        dx: 0,                     //pas de décalage en x
+                        dy: 0                      //pas de décalage en y
+                    },
+                    spaceship[i][col] //caractère affiché
+                );
+            }
         }
     }
 
@@ -249,7 +251,33 @@ function render() {
 
     mainScreen.draw();
 }
+function renderGameOver() {
+    mainScreen.fill({ char: ' ' });
+    drawBorders();
 
+    // Afficher message de game over
+    const gameOverText = "GAME OVER";
+    const scoreText = `SCORE: ${score.toString().padStart(6, '0')}`;
+    const restartText = "Press ENTER to restart...";
+
+    mainScreen.put({ 
+        x: Math.floor((game_width - gameOverText.length) / 2) + border_width, 
+        y: Math.floor(game_height / 2) - 1 + border_width,
+        attr: { color: 'red', bold: true }
+    }, gameOverText);
+
+    mainScreen.put({ 
+        x: Math.floor((game_width - scoreText.length) / 2) + border_width, 
+        y: Math.floor(game_height / 2) + 1 + border_width 
+    }, scoreText);
+
+    mainScreen.put({ 
+        x: Math.floor((game_width - restartText.length) / 2) + border_width, 
+        y: Math.floor(game_height / 2) + 3 + border_width 
+    }, restartText);
+
+    mainScreen.draw();
+}
 
 //************************ GAME SETUP *******************************//
 t.terminal.clear();
@@ -258,18 +286,31 @@ t.terminal.clear();
 let world = Runtime.generate_level(0);
 //gestion du clavier
 t.terminal.grabInput(true);
+
 t.terminal.on('key', (name: string) => {
+    // Si le joueur est null, on ne fait rien ou on gère le cas de la touche ENTER pour redémarrer
+    if (world.player === null) {
+        if (name === 'ENTER') {
+            // Réinitialiser le jeu
+            world = Runtime.generate_level(0);
+            score = 0;
+            level = 1;
+        }
+        return; // Ne pas traiter d'autres touches si le joueur est null
+    }
+
+    // Maintenant on sait que world.player n'est pas null
     const centerX = world.player.location.x + Math.floor(spaceshipWidth / 2) - 1;
 
     if (name === 'LEFT' && world.player.location.x > 0) { 
         const message: Message.Message = { key : "move", params : [{x : -moveSpeed, y : 0}]};
         world = world.sendMessageToParticular(world, world.player, message);
-        spaceshipX = world.player.location.x; // Keep spaceshipX in sync
+        spaceshipX = world.player!.location.x; // Keep spaceshipX in sync
     }
-    if (name === 'RIGHT' && world.player.location.x < game_width - moveSpeed) {
+    if (name === 'RIGHT' && world.player!.location.x < game_width - moveSpeed) {
         const message: Message.Message = { key : "move", params : [{x : moveSpeed, y : 0}]};
         world = world.sendMessageToParticular(world, world.player, message);
-        spaceshipX = world.player.location.x; // Keep spaceshipX in sync
+        spaceshipX = world.player!.location.x; // Keep spaceshipX in sync
     }
     if (name === ' ') {
         //tirer un laser
@@ -282,7 +323,12 @@ t.terminal.on('key', (name: string) => {
 //mise à jour du jeu
 function update() {
     world = world.tick(world);
-    render();   
+
+    if (world.player === null) {
+        renderGameOver(); 
+    } else {
+        render();   
+    }
 }
  
 
@@ -290,7 +336,11 @@ function update() {
 setInterval(update, 100);
 
 export {
+    spaceshipWidth,
+    spaceshipHeight,
     spaceshipX,
     spaceshipY,
-    game_width 
+    enemyWidth,
+    enemyHeight,
+    game_width,
 };

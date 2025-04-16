@@ -1,18 +1,18 @@
 import { Actor, ActorEnum, make_actor } from "#src/actors.js";
-import { Position } from "#src/position";
+import { Position, position_add } from "#src/position";
 import { Message } from "#src/message.js";
-import { spaceshipX, spaceshipY, game_width } from "#src/affichage.js";
+import { spaceshipX, spaceshipY, game_width, spaceshipWidth, spaceshipHeight, enemyWidth, enemyHeight } from "#src/affichage.js";
 
 
 type World = {
     level: number;
-    player: Actor;
+    player: Actor | null;
     enemies: (Actor | null)[];
     projectiles : Actor[];
     pendingActors : Actor[];
     addActor: (world : World, actor: Actor) => World;
     removeActor: (world: World, actor: Actor) => World;
-    sendMessageToParticular: (world: World, actor: Actor, message: Message) => World;
+    sendMessageToParticular: (world: World, actor: Actor | null, message: Message) => World;
     sendMessageToAll: (world: World, message: Message) => World;
     detectCollision: (world: World) => World;
     updateActor: (world: World, actor: Actor) => { updatedActor: Actor | null, newActors: Actor[] };
@@ -20,6 +20,16 @@ type World = {
     GoToNextLevel: (world: World, level: number) => World;
 }
 
+function checkBoxCollision(
+    x1: number, y1: number, width1: number, height1: number,
+    x2: number, y2: number, width2: number, height2: number ): boolean {
+    return (
+        x1 < x2 + width2 &&
+            x1 + width1 > x2 &&
+            y1 < y2 + height2 &&
+            y1 + height1 > y2
+    );
+}
 
 function createWorld(world_level: number): World {
     const level = world_level;
@@ -58,26 +68,47 @@ function createWorld(world_level: number): World {
             };
         },
 
-        sendMessageToParticular: (world: World, target: Actor, message: Message): World => {
+        sendMessageToParticular: (world: World, target: Actor | null, message: Message): World => {
+            // Si la cible est null, on ne fait rien
+            if (target === null) {
+                return world;
+            }
+            
+            // Si le joueur est null, on ne peut pas modifier ses propriétés
+            if (world.player === null) {
+                return {
+                    ...world,
+                    enemies: world.enemies.map(actor => 
+                        actor !== null && actor === target
+                        ? { ...actor, mailbox: [...actor.mailbox, message] }
+                        : actor
+                    ),
+                    projectiles: world.projectiles.map(actor =>
+                        actor === target
+                        ? { ...actor, mailbox: [...actor.mailbox, message] }
+                        : actor
+                    )
+                };
+            }
+            
+            // Si le joueur n'est pas null, on peut tout traiter normalement
             return {
                 ...world,
-
                 player: target === world.player
                         ? { ...world.player, mailbox: [...world.player.mailbox, message] }
                         : world.player,
                 enemies: world.enemies.map(actor => 
-                                            actor !== null && actor === target
-                                            ? { ...actor, mailbox: [...actor.mailbox, message] }
-                                            : actor
-                                            ),
+                    actor !== null && actor === target
+                    ? { ...actor, mailbox: [...actor.mailbox, message] }
+                    : actor
+                ),
                 projectiles: world.projectiles.map(actor =>
-                                                    actor === target
-                                                    ? { ...actor, mailbox: [...actor.mailbox, message] }
-                                                    : actor
-                                                    )
+                    actor === target
+                    ? { ...actor, mailbox: [...actor.mailbox, message] }
+                    : actor
+                )
             };
         },
-
         sendMessageToAll: (world: World, message: Message): World => {
             return {
                 ...world,
@@ -94,41 +125,54 @@ function createWorld(world_level: number): World {
         },
 
         detectCollision: (world: World): World => {
-            const newWorld : World = {...world};
+            const newWorld: World = {...world};
+
+            // Si le joueur est null, on saute les vérifications de collision
+            if (newWorld.player === null) {
+                return newWorld;
+            }
+
             // Récupérer tous les acteurs (sans null)
-            const allActors: Actor[] = [
-                { ...newWorld.player }, 
-                ...newWorld.enemies.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor })),
-                ...newWorld.projectiles.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }))
-            ];
-            const positionMap = new Map<string, Actor[]>();
-            allActors.forEach((actor) => {
-                const key: string = `${actor.location.x},${actor.location.y}`;
-                if(!positionMap.has(key)){
-                    positionMap.set(key, []);
-                }
-                positionMap.get(key)?.push(actor);
-            });
-            // Envoyer les messages de collision
-            const collisionMessage: Message = { key: "collide", params: [] };
-            const updatedActors = allActors.map(actor => {
-                const actorsAtPosition = positionMap.get(`${actor.location.x},${actor.location.y}`);
-                if (actorsAtPosition && actorsAtPosition.length > 1) {
-                    return { ...actor, mailbox: [...actor.mailbox, collisionMessage] };
-                }
-                return actor;
-            });
-            // Reconstituer le world à partir des acteurs mis à jour
-            const player = updatedActors.find(a => a.type === ActorEnum.PLAYER)!;
-            const enemies = updatedActors.filter(a => a.type === ActorEnum.ENEMY);
-            const projectiles = updatedActors.filter(a => a.type === ActorEnum.PROJECTILE);
+            const player = { ...newWorld.player }; // On sait maintenant que player n'est pas null
+            const enemies = newWorld.enemies.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
+            const projectiles = newWorld.projectiles.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
 
-            // console.log(player);
-            // console.log(enemies);
+            // Définir les dimensions des hitbox
+            const hitboxes = {
+                [ActorEnum.PLAYER]: { width: spaceshipWidth, height: spaceshipHeight },
+                [ActorEnum.ENEMY]: { width: enemyWidth, height: enemyHeight },
+                [ActorEnum.PROJECTILE]: { width: 1, height: 1 }
+            };
 
-            // console.log(enemies.forEach(el => {
-            //     el.mailbox;
-            // }));
+            // Vérifier les collisions entre projectiles et ennemis
+            projectiles.forEach(projectile => {
+                enemies.forEach(enemy => {
+                    if (checkBoxCollision(
+                        projectile.location.x, projectile.location.y, 
+                    hitboxes[ActorEnum.PROJECTILE].width, hitboxes[ActorEnum.PROJECTILE].height,
+                    enemy.location.x - Math.floor(hitboxes[ActorEnum.ENEMY].width / 2), enemy.location.y,
+                    hitboxes[ActorEnum.ENEMY].width, hitboxes[ActorEnum.ENEMY].height
+                    )) {
+                        const collisionMessage: Message = { key: "collide", params: [] };
+                        projectile.mailbox.push(collisionMessage);
+                        enemy.mailbox.push(collisionMessage);
+                    }
+                });
+            });
+
+            // Vérifier les collisions entre joueur et ennemis
+            enemies.forEach(enemy => {
+                if (checkBoxCollision(
+                    player.location.x - Math.floor(hitboxes[ActorEnum.PLAYER].width / 2), player.location.y,
+                hitboxes[ActorEnum.PLAYER].width, hitboxes[ActorEnum.PLAYER].height,
+                enemy.location.x - Math.floor(hitboxes[ActorEnum.ENEMY].width / 2), enemy.location.y,
+                hitboxes[ActorEnum.ENEMY].width, hitboxes[ActorEnum.ENEMY].height
+                )) {
+                    const collisionMessage: Message = { key: "collide", params: [] };
+                    player.mailbox.push(collisionMessage);
+                    enemy.mailbox.push(collisionMessage);
+                }
+            });
 
             return {
                 ...world,
@@ -158,10 +202,12 @@ function createWorld(world_level: number): World {
 
             // ************************************** UPDATE TOUS LES ACTEURS ******************************************
             // 3) Puis on applique l’update() sur tous les acteurs avec le message tick (et eventuels moves)
-            const updatedPlayerData = world.player!.update({
-                ...world.player!,
-                mailbox: [...(world.player.mailbox ?? []), tickMessage]
-            });
+            const updatedPlayerData = world.player
+                ? world.player.update({
+                    ...world.player,
+                    mailbox: [...(world.player.mailbox ?? []), tickMessage]
+                })
+                    : { updatedActor: null, newActors: [] };
 
             const updatedEnemiesData = allEnemies.map(enemy =>
                 enemy!.update({
@@ -196,7 +242,7 @@ function createWorld(world_level: number): World {
 
             const tickedWorld : World = {
                 ...world,
-                player: updatedPlayer ?? world.player,
+                player: updatedPlayer,
                 enemies: updatedEnemies,
                 projectiles: updatedProjectiles,
                 pendingActors: newPendingActors,
