@@ -7,6 +7,7 @@ import {Message} from "#src/message.js";
 
 type Actor = {
     type: ActorEnum;
+    score: number;
     health: number;
     location: Position;                                  // Returns the actor location (x,y)
     send: (a: Actor, m: Message) => void;                            // Send a message to an actor
@@ -30,6 +31,7 @@ enum ActorEnum {
 function makeEmptyActor(): Actor{
     return {
         type: ActorEnum.EMPTY,
+        score: 0,
         health: 0,
         location: {x: 0, y: 0}, // Position de base
         send: (_a, _m) => {},
@@ -45,7 +47,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
 
     const mailbox: Message[] = [];
     const health = (type === ActorEnum.PLAYER) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
-    const lastMessageIndex = 0;
+    const score = 0;
 
     // function send(m: Message) {
     //     mailbox.push(m);
@@ -109,6 +111,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
 
     const actor: Actor = {
         health,
+        score,
         location: p,
         mailbox,
         // lastMessageIndex,

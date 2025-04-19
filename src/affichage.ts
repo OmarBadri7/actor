@@ -51,6 +51,10 @@ const statusBuffer = new t.ScreenBuffer({
 
 //************************ GAME VARIABLES *****************************/
 let score = 0;
+
+let lifeUsed = 0;
+let gameOverFreeze = false;
+
 let level = 1;
 let hiScore = 0;
 
@@ -234,8 +238,15 @@ function renderStatusBar() {
     //additional status info
     statusBuffer.put(
         { x: 0, y: 2 },
-        `LIVES: ❤❤❤  AMMO: ████████`,
+        // `LIVES: 󰋑 󰋑 󰋑  AMMO: ████████`,
+        (lifeUsed === 1) ? "LIVES : 󰋑 󰋑 " : (lifeUsed === 2) ? "LIVES : 󰋑 " : "LIVES : 󰋑 󰋑 󰋑 "
     );
+
+    statusBuffer.put(
+        {x: 18, y: 2},
+        "AMMO: ████████",
+
+    )
 }
 
 function render() {
@@ -257,8 +268,9 @@ function renderGameOver() {
 
     // Afficher message de game over
     const gameOverText = "GAME OVER";
+    const remainingLivesText = (lifeUsed === 1) ? "REMAINING LIVES : 󰋑 󰋑 󰋔 " : (lifeUsed === 2) ? "REMAINING LIVES : 󰋑 󰋔 󰋔 " : "REMAINING LIVES : 󰋔 󰋔 󰋔 "
     const scoreText = `SCORE: ${score.toString().padStart(6, '0')}`;
-    const restartText = "Press ENTER to restart...";
+    const restartOrQuitText = "Press ENTER to restart or CTRL + C to quit...";
 
     mainScreen.put({ 
         x: Math.floor((game_width - gameOverText.length) / 2) + border_width, 
@@ -267,14 +279,20 @@ function renderGameOver() {
     }, gameOverText);
 
     mainScreen.put({ 
+        x: 2 + Math.floor((game_width - remainingLivesText.length) / 2) + border_width, 
+        y: Math.floor(game_height / 2) + border_width,
+        attr: { color: 'white', bold: true }
+    }, remainingLivesText);
+
+    mainScreen.put({ 
         x: Math.floor((game_width - scoreText.length) / 2) + border_width, 
-        y: Math.floor(game_height / 2) + 1 + border_width 
+        y: Math.floor(game_height / 2) + 3 + border_width 
     }, scoreText);
 
     mainScreen.put({ 
-        x: Math.floor((game_width - restartText.length) / 2) + border_width, 
-        y: Math.floor(game_height / 2) + 3 + border_width 
-    }, restartText);
+        x: Math.floor((game_width - restartOrQuitText.length) / 2) + border_width, 
+        y: Math.floor(game_height / 2) + 5 + border_width 
+    }, restartOrQuitText);
 
     mainScreen.draw();
 }
@@ -288,18 +306,36 @@ let world = Runtime.generate_level(0);
 t.terminal.grabInput(true);
 
 t.terminal.on('key', (name: string) => {
+
+
     // Si le joueur est null, on ne fait rien ou on gère le cas de la touche ENTER pour redémarrer
+    // On est dans le cas GAMEOVER 
     if (world.player === null) {
         if (name === 'ENTER') {
+            const temp_score_former_life = score;
+
             // Réinitialiser le jeu
             world = Runtime.generate_level(0);
-            score = 0;
-            level = 1;
+            if (world.player === null){
+                throw new Error("Player ne devrait pas être nul");
+            }
+            else{
+                world.player.score = (lifeUsed !== 3) ? temp_score_former_life : 0;
+                // level = (lifeUsed !== 3) ? level : level + 1;
+                level = 1;
+
+                // quand on a perdu ses 3 vies
+                if (lifeUsed === 3){
+                    lifeUsed = 0;
+                }
+            }
+
+
         }
+        else if (name === 'CTRL_C') process.exit();
         return; // Ne pas traiter d'autres touches si le joueur est null
     }
 
-    // Maintenant on sait que world.player n'est pas null
     const centerX = world.player.location.x + Math.floor(spaceshipWidth / 2) - 1;
 
     if (name === 'LEFT' && world.player.location.x > 0) { 
@@ -325,9 +361,16 @@ function update() {
     world = world.tick(world);
 
     if (world.player === null) {
-        renderGameOver(); 
+        if (!gameOverFreeze) {
+            lifeUsed++;
+            renderGameOver(); 
+            gameOverFreeze = true;
+
+        }
     } else {
+        score = world.player.score;
         render();   
+        gameOverFreeze = false;
     }
 }
  

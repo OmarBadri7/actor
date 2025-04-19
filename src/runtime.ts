@@ -156,10 +156,12 @@ function createWorld(world_level: number): World {
                         const collisionMessage: Message = { key: "collide", params: [] };
                         projectile.mailbox.push(collisionMessage);
                         enemy.mailbox.push(collisionMessage);
+                        player.score += 1;
                     }
                 });
             });
 
+            let playerHit = false;
             // Vérifier les collisions entre joueur et ennemis
             enemies.forEach(enemy => {
                 if (checkBoxCollision(
@@ -171,12 +173,19 @@ function createWorld(world_level: number): World {
                     const collisionMessage: Message = { key: "collide", params: [] };
                     player.mailbox.push(collisionMessage);
                     enemy.mailbox.push(collisionMessage);
+                    playerHit = true;
                 }
             });
 
+            if (playerHit){
+                newWorld.player = null;
+            }
+            else{
+                newWorld.player = player;
+            }
             return {
                 ...world,
-                player: player,
+                player: newWorld.player,
                 enemies: enemies,
                 projectiles: projectiles,
             };
