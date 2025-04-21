@@ -302,11 +302,11 @@ function generate_level(level: number): World {
         let world = createWorld(0);
         world.player = make_actor({ x: spaceshipX , y: spaceshipY}, ActorEnum.PLAYER);
         const enemyStartX = Math.floor(game_width / 2) - 45; // Center point minus half the total width of enemies
-        for (let i = 0; i < 4; ++i) {
-            world.enemies.push(make_actor({ x: enemyStartX + 10*i, y: 0 }, ActorEnum.ENEMY));
+        for (let i = 0; i < 6; ++i) {
+            world.enemies.push(make_actor({ x: enemyStartX + 16*i, y: 0 }, ActorEnum.ENEMY));
         }
-        for (let j = 0; j < 4; ++j) { 
-            world.enemies.push(make_actor({ x: enemyStartX + 10*j, y: 5 }, ActorEnum.ENEMY));
+        for (let j = 0; j < 6; ++j) { 
+            world.enemies.push(make_actor({ x: enemyStartX + 16*j, y: 5 }, ActorEnum.ENEMY));
         }
         complet_world = {...world};
     }
