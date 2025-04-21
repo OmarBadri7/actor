@@ -23,7 +23,7 @@ describe('Stack test suite', () => {
 
     test("Raises an error if positions aren't added up V1", () => {
         const initialPosition: Position = { x: 0, y: 0 };
-        let actor : Actor = make_actor(initialPosition, ActorEnum.PLAYER);
+        const actor : Actor = make_actor(initialPosition, ActorEnum.PLAYER);
         const m: Message = {key: "move", params: [{x: 1, y: 1}]};
         const actorNew: Actor = {...actor, mailbox: [...actor.mailbox, m]};
         const actorMoved= actorNew.update(actorNew);
@@ -50,8 +50,8 @@ describe('Stack test suite', () => {
     test("Raises an error if anything else than a message is updated before a tick message", () => {
         const initialPosition: Position = { x: 0, y: 0 };
         const initialPosition2: Position = { x: 1, y: 1 };
-        let actor = make_actor(initialPosition, ActorEnum.PLAYER);
-        let actor2 = make_actor(initialPosition2, ActorEnum.ENEMY);
+        const actor = make_actor(initialPosition, ActorEnum.PLAYER);
+        const actor2 = make_actor(initialPosition2, ActorEnum.ENEMY);
         expect(actor.mailbox.length).toStrictEqual(0);
         expect(actor2.mailbox.length).toStrictEqual(0);
         expect(actor2.health).toStrictEqual(25);
@@ -76,8 +76,8 @@ describe('Stack test suite', () => {
         expect(actor.health).toStrictEqual(100);
 
         // ======= 3eme message =======
-        let newActor = actor.update(actor);
-        let newActor2 = actor2.update(actor2);
+        const newActor = actor.update(actor);
+        const newActor2 = actor2.update(actor2);
         expected_pos = { x: 1, y: 1 };
         expect(newActor.updatedActor?.location).toStrictEqual(expected_pos);
         expect(newActor.updatedActor?.health).toStrictEqual(100-25);
