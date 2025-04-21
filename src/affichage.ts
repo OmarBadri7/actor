@@ -302,39 +302,6 @@ function renderGameOver() {
 
 
 
-// function renderVictory() {
-//     mainScreen.fill({ char: ' ' });
-//     drawBorders();
-
-//     // Afficher message de victoire
-//     const victoryText = "YOU WIN!";
-//     const scoreText = `SCORE: ${score.toString().padStart(6, '0')}`;
-//     const restartOrQuitText = "Press ENTER to restart or CTRL + C to quit...";
-
-//     // Message central de victoire
-//     mainScreen.put({
-//         x: Math.floor((game_width - victoryText.length) / 2) + border_width,
-//         y: Math.floor(game_height / 2) - 1 + border_width,
-//         attr: { color: 'green', bold: true, backgroundColor: 'yellow' }
-//     }, victoryText);
-
-//     // Afficher le score
-//     mainScreen.put({
-//         x: Math.floor((game_width - scoreText.length) / 2) + border_width,
-//         y: Math.floor(game_height / 2) + 2 + border_width,
-//         attr: { color: 'white', bold: true }
-//     }, scoreText);
-
-//     // Afficher le texte pour redémarrer ou quitter
-//     mainScreen.put({
-//         x: Math.floor((game_width - restartOrQuitText.length) / 2) + border_width,
-//         y: Math.floor(game_height / 2) + 5 + border_width,
-//         attr: { color: 'cyan' }
-//     }, restartOrQuitText);
-
-//     mainScreen.draw();
-// }
-
 function renderVictory() {
     mainScreen.fill({ char: ' ' });
     drawBorders();
