@@ -8,9 +8,13 @@ type World = {
     level: number;
     player: Actor | null;
     enemies: (Actor | null)[];
-    projectiles : Actor[];
-    pendingActors : Actor[];
-    addActor: (world : World, actor: Actor) => World;
+    // projectiles : Actor[];
+    playerProj : Actor[];
+    enemiesProj : Actor[];
+    pendingActors: Actor[];
+    pendingPlayerProj : Actor[];
+    pendingEnemiesProj : Actor[];
+    // addActor: (world : World, actor: Actor) => World;
     removeActor: (world: World, actor: Actor) => World;
     sendMessageToParticular: (world: World, actor: Actor | null, message: Message) => World;
     sendMessageToAll: (world: World, message: Message) => World;
@@ -36,35 +40,46 @@ function createWorld(world_level: number): World {
     const enemies: (Actor | null)[] = [];
     const projectiles: Actor[] = [];
     const player: Actor = make_actor({ x: 0, y: 0 }, ActorEnum.PLAYER);
+    const playerProj: Actor[] = [];
+    const enemiesProj: Actor[] = [];
     const pendingActors: Actor[] = [];
+    const pendingPlayerProj: Actor[] = [];
+    const pendingEnemiesProj: Actor[] = [];
+
 
     return {
         level: level,
         player: player,
         enemies: enemies,
-        projectiles: projectiles,
+        // projectiles: projectiles,
         pendingActors: pendingActors,
+        playerProj: playerProj,
+        enemiesProj: enemiesProj,
+        pendingPlayerProj: pendingPlayerProj,
+        pendingEnemiesProj: pendingEnemiesProj,
 
-        addActor: (world: World, actor: Actor): World => {
-            if (actor.type === ActorEnum.ENEMY) {
-                return {
-                    ...world,
-                    enemies: [...world.enemies, actor]
-                };
-            } else if (actor.type === ActorEnum.PROJECTILE) {
-                return {
-                    ...world,
-                    projectiles: [...world.projectiles, actor]
-                };
-            }
-            return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
-        },
+        // addActor: (world: World, actor: Actor): World => {
+        //     if (actor.type === ActorEnum.ENEMY) {
+        //         return {
+        //             ...world,
+        //             enemies: [...world.enemies, actor]
+        //         };
+        //     } else if (actor.type === ActorEnum.PROJECTILE) {
+        //         return {
+        //             ...world,
+        //             projectiles: [...world.projectiles, actor]
+        //         };
+        //     }
+        //     return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
+        // },
 
         removeActor: (world: World, actor: Actor): World => {
             return {
                 ...world,
                 enemies: world.enemies.filter((el) => el !== actor),
-                projectiles: world.projectiles.filter((el) => el !== actor)
+                // projectiles: world.projectiles.filter((el) => el !== actor),
+                playerProj: world.playerProj.filter((el) => el !== actor),
+                enemiesProj: world.enemiesProj.filter((el) => el !== actor)
             };
         },
 
@@ -80,17 +95,31 @@ function createWorld(world_level: number): World {
                     : actor
             );
             
-            const updatedProjectiles = world.projectiles.map(actor =>
+            // const updatedProjectiles = world.projectiles.map(actor =>
+            //     actor === target
+            //         ? { ...actor, mailbox: [...actor.mailbox, message] }
+            //         : actor
+            // );
+
+            const updatedPlayerProj = world.playerProj.map(actor =>
                 actor === target
                     ? { ...actor, mailbox: [...actor.mailbox, message] }
                     : actor
             );
-            
+
+            const updatedEnemiesProj = world.enemiesProj.map(actor =>
+                actor === target
+                    ? { ...actor, mailbox: [...actor.mailbox, message] }
+                    : actor
+            );
+
             if (world.player === null) {
                 return {
                     ...world,
                     enemies: updatedEnemies,
-                    projectiles: updatedProjectiles
+                    // projectiles: updatedProjectiles,
+                    playerProj: updatedPlayerProj,
+                    enemiesProj: updatedEnemiesProj,
                 };
             }
             
@@ -100,7 +129,9 @@ function createWorld(world_level: number): World {
                     ? { ...world.player, mailbox: [...world.player.mailbox, message] }
                     : world.player,
                 enemies: updatedEnemies,
-                projectiles: updatedProjectiles
+                // projectiles: updatedProjectiles,
+                playerProj: updatedPlayerProj,
+                enemiesProj: updatedEnemiesProj,
             };
         },
         sendMessageToAll: (world: World, message: Message): World => {
@@ -112,7 +143,13 @@ function createWorld(world_level: number): World {
                                             ? { ...enemy, mailbox: [...enemy.mailbox, message] } 
                                             : null
                                           ),
-                projectiles: world.projectiles.map(projectile =>
+                // projectiles: world.projectiles.map(projectile =>
+                //                                     ({ ...projectile, mailbox: [...projectile.mailbox, message] })
+                //                                   ),
+                playerProj: world.playerProj.map(projectile =>
+                                                    ({ ...projectile, mailbox: [...projectile.mailbox, message] })
+                                                  ),
+                enemiesProj: world.enemiesProj.map(projectile =>
                                                     ({ ...projectile, mailbox: [...projectile.mailbox, message] })
                                                   )
             };
@@ -129,7 +166,9 @@ function createWorld(world_level: number): World {
             // Récupérer tous les acteurs (sans null)
             const player = { ...newWorld.player }; // On sait maintenant que player n'est pas null
             const enemies = newWorld.enemies.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
-            const projectiles = newWorld.projectiles.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
+            // const projectiles = newWorld.projectiles.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
+            const playerProjectiles = newWorld.playerProj.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
+            const enemiesProjectiles = newWorld.enemiesProj.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
 
             // Définir les dimensions des hitbox
             const hitboxes = {
@@ -138,8 +177,8 @@ function createWorld(world_level: number): World {
                 [ActorEnum.PROJECTILE]: { width: 1, height: 1 }
             };
 
-            // Vérifier les collisions entre projectiles et ennemis
-            projectiles.forEach(projectile => {
+            // Vérifier les collisions entre Playerprojectiles et ennemis
+            playerProjectiles.forEach(projectile => {
                 enemies.forEach(enemy => {
                     if (checkBoxCollision(
                         projectile.location.x, projectile.location.y, 
@@ -153,6 +192,21 @@ function createWorld(world_level: number): World {
                         player.score += 1;
                     }
                 });
+            });
+
+            // Vérifier les collisions entre Enemiesprojectiles et player
+            enemiesProjectiles.forEach(projectile => {
+                if (checkBoxCollision(
+                    projectile.location.x, projectile.location.y, 
+                hitboxes[ActorEnum.PROJECTILE].width, hitboxes[ActorEnum.PROJECTILE].height,
+                player.location.x - Math.floor(hitboxes[ActorEnum.PLAYER].width / 2), player.location.y,
+                hitboxes[ActorEnum.PLAYER].width, hitboxes[ActorEnum.PLAYER].height
+                )) {
+                    const collisionMessage: Message = { key: "collide", params: [] };
+                    projectile.mailbox.push(collisionMessage);
+                    player.mailbox.push(collisionMessage);
+                    // player.score += 1;
+                };
             });
 
             let playerHit = false;
@@ -181,7 +235,9 @@ function createWorld(world_level: number): World {
                 ...world,
                 player: newWorld.player,
                 enemies: enemies,
-                projectiles: projectiles,
+                // projectiles: projectiles,
+                playerProj: playerProjectiles,
+                enemiesProj: enemiesProjectiles,
             };
         },
 
@@ -195,10 +251,12 @@ function createWorld(world_level: number): World {
 
             // 1) D’abord on intègre les pendingActors de l’ancien tick aux listes appropriées :
             const newEnemiesFromPending = world.pendingActors.filter(a => a.type === ActorEnum.ENEMY);
-            const newProjectilesFromPending = world.pendingActors.filter(a => a.type === ActorEnum.PROJECTILE);
-
+            const newPlayerProjectilesFromPending = world.pendingPlayerProj.filter(a => a.type === ActorEnum.PROJECTILE);
+            const newEnemiesProjectilesFromPending = world.pendingEnemiesProj.filter(a => a.type === ActorEnum.PROJECTILE);
             const allEnemies = [...world.enemies.filter(e => e !== null), ...newEnemiesFromPending];
-            const allProjectiles = [...world.projectiles, ...newProjectilesFromPending];
+            const allPlayerProjectiles = [...world.playerProj, ...newPlayerProjectilesFromPending];
+            const allEnemiesProjectiles = [...world.enemiesProj, ...newEnemiesProjectilesFromPending];
+
 
             // // 2) Ensuite on vide pendingActors car on les a déplacés
             // const pendingActorsCleared: Actor[] = [];
@@ -212,33 +270,62 @@ function createWorld(world_level: number): World {
                 })
                     : { updatedActor: null, newActors: [] };
 
-            const updatedEnemiesData = allEnemies.map(enemy =>
-                enemy!.update({
-                    ...enemy!,
-                    mailbox: [...enemy!.mailbox, {key: "move", params : [paramsMoveLevel(world_level)]}, tickMessage]
-                }));
+            const updatedEnemiesData = allEnemies.map(enemy => {
+                if (!enemy) return null;
 
-            const updatedProjectilesData = allProjectiles.map(proj =>
+                // On commence avec les messages de base
+                const mailbox : Message[] = [
+                    ...enemy.mailbox,
+                    { key: "move", params: [paramsMoveLevel(world_level)] },
+                ];
+            
+                // On ajoute aléatoirement le message "shoot"
+                if(world.level === 1) {
+                    const shouldShoot = Math.random() < 0.01; // Par exemple, 30% de chance de tirer
+                    if (shouldShoot) {
+                        mailbox.push({ key: "shoot", params: [] });
+                    }
+                }
+                return enemy.update({
+                    ...enemy,
+                    mailbox : [...mailbox, tickMessage],
+                });
+            });
+                // enemy!.update({
+                //     ...enemy!,
+                //     mailbox: [...enemy!.mailbox, {key: "move", params : [paramsMoveLevel(world_level)]}, tickMessage]
+                // }));
+
+            const updatedPlayerProjectilesData = allPlayerProjectiles.map(proj =>
                 proj.update({
                     ...proj,
                     mailbox: [...proj.mailbox, { key: "move", params: [{ x: 0, y: -1 }] }, tickMessage]
                 }));
 
+            const updatedEnemiesProjectilesData = allEnemiesProjectiles.map(proj =>
+                proj.update({
+                    ...proj,
+                    mailbox: [...proj.mailbox, { key: "move", params: [{ x: 0, y: 1 }] }, tickMessage]
+                }));
             // 4) On collecte les acteurs mis à jour (filtrés null)
             const updatedPlayer = updatedPlayerData.updatedActor;
-            const updatedEnemies = updatedEnemiesData.map(e => e.updatedActor).filter(Boolean) as Actor[];
-            const updatedProjectiles = updatedProjectilesData.map(p => p.updatedActor).filter(Boolean) as Actor[];
+            const updatedEnemies = updatedEnemiesData.map(e => e!.updatedActor).filter(Boolean) as Actor[];
+            const updatedPlayerProjectiles = updatedPlayerProjectilesData.map(p => p.updatedActor).filter(Boolean) as Actor[];
+            const updatedEnemiesProjectiles = updatedEnemiesProjectilesData.map(p => p.updatedActor).filter(Boolean) as Actor[];
 
             // 5) Et on récupère les nouveaux acteurs créés lors de cet update
             // console.log(updatedPlayerData.newActors);
 
             // Récupérer les nouveaux acteurs créés par l'update()
-            const newPendingActors = [
+            const newPendingPlayerProj = [
                 ...updatedPlayerData.newActors,
-                ...updatedEnemiesData.flatMap(e => e.newActors),
-                ...updatedProjectilesData.flatMap(p => p.newActors)
+                ...updatedPlayerProjectilesData.flatMap(p => p.newActors)
             ];
 
+            const newPendingEnemiesProj = [
+                ...updatedEnemiesData.flatMap(e => e!.newActors),
+                ...updatedEnemiesProjectilesData.flatMap(p => p.newActors)
+            ];
             // 6) On return un world avec :
             // - nouveaux états des joueurs, ennemis, projectiles
             // - pendingActors remis à ceux créés pendant ce tick (donc spawnera le tick suivant)
@@ -247,8 +334,12 @@ function createWorld(world_level: number): World {
                 ...world,
                 player: updatedPlayer,
                 enemies: updatedEnemies,
-                projectiles: updatedProjectiles,
-                pendingActors: newPendingActors,
+                // projectiles: updatedProjectiles,
+                playerProj: updatedPlayerProjectiles,
+                enemiesProj: updatedEnemiesProjectiles,
+                pendingPlayerProj: newPendingPlayerProj,
+                pendingEnemiesProj: newPendingEnemiesProj,
+                // pendingActors: newPendingActors,
             }; 
             
             return world.detectCollision(tickedWorld);
@@ -263,9 +354,9 @@ function createWorld(world_level: number): World {
 }
 
 function generate_level(level: number): World {
-    let complet_world = createWorld(0);
-    if (level === 0){
-        const world = createWorld(0);
+    // let complet_world = createWorld(0);
+    // if (level === 0){
+        const world = createWorld(level);
         world.player = make_actor({ x: spaceshipX , y: spaceshipY}, ActorEnum.PLAYER);
         const enemyStartX = Math.floor(game_width / 2) - 45; // Center point minus half the total width of enemies
         for (let i = 0; i < 6; ++i) {
@@ -274,9 +365,9 @@ function generate_level(level: number): World {
         for (let j = 0; j < 6; ++j) { 
             world.enemies.push(make_actor({ x: enemyStartX + 16*j, y: 5 }, ActorEnum.ENEMY));
         }
-        complet_world = {...world};
-    }
-    return complet_world;
+        return world;
+    // }
+    // return complet_world;
 }
 
 function paramsMoveLevel(level: number): Position{

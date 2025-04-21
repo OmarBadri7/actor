@@ -168,12 +168,26 @@ function renderGameContent() {
 
 
     //dessiner les lasers
-    world.projectiles.forEach(laser => {
+    world.playerProj.forEach(laser => {
         gameBuffer.put(
             {
                 x: laser.location.x,
                 y: laser.location.y + 1,
                 attr: { color: 'red' },  //couleur du texte
+                wrap: false,               //pas de retour à la ligne automatique
+                dx: 0,                     //pas de décalage en x
+                dy: 0                      //pas de décalage en y
+            },
+            '|' //caractère affiché
+        );
+    });
+
+    world.enemiesProj.forEach(laser => {
+        gameBuffer.put(
+            {
+                x: laser.location.x - 2,
+                y: laser.location.y - 1,
+                attr: { color: 'yellow' },  //couleur du texte
                 wrap: false,               //pas de retour à la ligne automatique
                 dx: 0,                     //pas de décalage en x
                 dy: 0                      //pas de décalage en y
@@ -361,7 +375,7 @@ t.terminal.on('key', (name: string) => {
 
     // Si le joueur est null, on ne fait rien ou on gère le cas de la touche ENTER pour redémarrer
     // On est dans le cas GAMEOVER 
-    if (world.player === null || isVictory) {
+    if (world.player === null) {
         if (name === 'ENTER') {
             const temp_score_former_life = score;
             isVictory = false;
@@ -385,6 +399,26 @@ t.terminal.on('key', (name: string) => {
         }
         else if (name === 'CTRL_C') process.exit();
         return; // Ne pas traiter d'autres touches si le joueur est null
+    }else if(isVictory){
+        if (name === 'ENTER') {
+            const temp_score_former_life = score;
+            isVictory = false;
+            // Réinitialiser le jeu
+            world = world.GoToNextLevel(world, world.level);
+            if (world.player === null){
+                throw new Error("Player ne devrait pas être nul");
+            }
+            else{
+                world.player.score = (lifeUsed !== 3) ? temp_score_former_life : 0;
+                // level = (lifeUsed !== 3) ? level : level + 1;
+                level = 1;
+
+                // quand on a perdu ses 3 vies
+                if (lifeUsed === 3){
+                    lifeUsed = 0;
+                }
+            }
+        }
     }
 
     const centerX = world.player.location.x + Math.floor(spaceshipWidth / 2) - 1;

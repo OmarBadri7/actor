@@ -97,7 +97,7 @@ function make_actor(p: Position, type: ActorEnum): Actor {
 
 
     const shoot = (a: Actor): Actor => {
-        const projectileDirection = { x: 2, y: -1 }; // vers le haut par exemple
+        const projectileDirection = a.type === ActorEnum.PLAYER? { x: 2, y: -1 } : { x: 2, y: 1 }; // vers le haut par exemple
         const newPosition = position_add(a.location, projectileDirection);
     
         const projectile = make_actor(newPosition, ActorEnum.PROJECTILE);
