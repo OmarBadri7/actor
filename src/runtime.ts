@@ -256,8 +256,9 @@ function createWorld(world_level: number): World {
                 projectiles: updatedProjectiles,
                 pendingActors: newPendingActors,
             } 
-
+            
             return world.detectCollision(tickedWorld);
+
         },
 
         GoToNextLevel: (World: World, level: number): World => {
