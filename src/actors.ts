@@ -126,30 +126,10 @@ function make_actor(p: Position, type: ActorEnum): Actor {
 
 
 
-
-
-
-// function sendMessageIntoMailbox(actor: Actor, m: Message): Actor {
-//     actor.send(m);
-//     return actor;
-// }
-function sendMessageIntoMailbox(sender: Actor, receiver: Actor, m: Message): Actor {
-    sender.send(receiver, m);
-    return receiver;
-}
-
-// function tickAndUpdateOnlyOneActor(actor: Actor): Actor {
-//     const tickMessage: Message = { key: "tick", params: [] };
-//     actor.send(actor, tickMessage);
-//     return actor.update(actor);
-// }
-
-
 export {
     Actor,
     ActorEnum,
     make_actor, 
-    sendMessageIntoMailbox, 
-    makeEmptyActor
+    makeEmptyActor,
 };
 

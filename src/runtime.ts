@@ -102,40 +102,6 @@ function createWorld(world_level: number): World {
                 enemies: updatedEnemies,
                 projectiles: updatedProjectiles
             };
-            // // Si le joueur est null, on ne peut pas modifier ses propriétés
-            // if (world.player === null) {
-            //     return {
-            //         ...world,
-            //         enemies: world.enemies.map(actor => 
-            //             actor !== null && actor === target
-            //             ? { ...actor, mailbox: [...actor.mailbox, message] }
-            //             : actor
-            //         ),
-            //         projectiles: world.projectiles.map(actor =>
-            //             actor === target
-            //             ? { ...actor, mailbox: [...actor.mailbox, message] }
-            //             : actor
-            //         )
-            //     };
-            // }
-            
-            // // Si le joueur n'est pas null, on peut tout traiter normalement
-            // return {
-            //     ...world,
-            //     player: target === world.player
-            //             ? { ...world.player, mailbox: [...world.player.mailbox, message] }
-            //             : world.player,
-            //     enemies: world.enemies.map(actor => 
-            //         actor !== null && actor === target
-            //         ? { ...actor, mailbox: [...actor.mailbox, message] }
-            //         : actor
-            //     ),
-            //     projectiles: world.projectiles.map(actor =>
-            //         actor === target
-            //         ? { ...actor, mailbox: [...actor.mailbox, message] }
-            //         : actor
-            //     )
-            // };
         },
         sendMessageToAll: (world: World, message: Message): World => {
             return {
