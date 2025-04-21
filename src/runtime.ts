@@ -283,7 +283,7 @@ function createWorld(world_level: number): World {
                 enemies: updatedEnemies,
                 projectiles: updatedProjectiles,
                 pendingActors: newPendingActors,
-            } 
+            }; 
             
             return world.detectCollision(tickedWorld);
 
@@ -299,7 +299,7 @@ function createWorld(world_level: number): World {
 function generate_level(level: number): World {
     let complet_world = createWorld(0);
     if (level === 0){
-        let world = createWorld(0);
+        const world = createWorld(0);
         world.player = make_actor({ x: spaceshipX , y: spaceshipY}, ActorEnum.PLAYER);
         const enemyStartX = Math.floor(game_width / 2) - 45; // Center point minus half the total width of enemies
         for (let i = 0; i < 6; ++i) {
@@ -314,7 +314,7 @@ function generate_level(level: number): World {
 }
 
 function paramsMoveLevel(level: number): Position{
-    let position = {x: 0, y : 0.25};
+    const position = {x: 0, y : 0.25};
     if(level === 0){
         return position;
     }

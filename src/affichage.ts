@@ -56,7 +56,7 @@ let lifeUsed = 0;
 let gameOverFreeze = false;
 
 let level = 1;
-let hiScore = 0;
+const hiScore = 0;
 
 let isVictory = false;
 
@@ -247,7 +247,7 @@ function renderStatusBar() {
         {x: 18, y: 2},
         "AMMO: ████████",
 
-    )
+    );
 }
 
 function render() {
@@ -271,7 +271,7 @@ function renderGameOver() {
 
     // Afficher message de game over
     const gameOverText = "GAME OVER";
-    const remainingLivesText = (lifeUsed === 1) ? "REMAINING LIVES : 󰋑 󰋑 󰋔 " : (lifeUsed === 2) ? "REMAINING LIVES : 󰋑 󰋔 󰋔 " : "REMAINING LIVES : 󰋔 󰋔 󰋔 "
+    const remainingLivesText = (lifeUsed === 1) ? "REMAINING LIVES : 󰋑 󰋑 󰋔 " : (lifeUsed === 2) ? "REMAINING LIVES : 󰋑 󰋔 󰋔 " : "REMAINING LIVES : 󰋔 󰋔 󰋔 ";
     const scoreText = `SCORE: ${score.toString().padStart(6, '0')}`;
     const restartOrQuitText = "Press ENTER to restart or CTRL + C to quit...";
 
