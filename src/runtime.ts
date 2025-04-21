@@ -73,41 +73,69 @@ function createWorld(world_level: number): World {
             if (target === null) {
                 return world;
             }
+
+            const updatedEnemies = world.enemies.map(actor =>
+                actor !== null && actor === target
+                    ? { ...actor, mailbox: [...actor.mailbox, message] }
+                    : actor
+            );
             
-            // Si le joueur est null, on ne peut pas modifier ses propriétés
+            const updatedProjectiles = world.projectiles.map(actor =>
+                actor === target
+                    ? { ...actor, mailbox: [...actor.mailbox, message] }
+                    : actor
+            );
+            
             if (world.player === null) {
                 return {
                     ...world,
-                    enemies: world.enemies.map(actor => 
-                        actor !== null && actor === target
-                        ? { ...actor, mailbox: [...actor.mailbox, message] }
-                        : actor
-                    ),
-                    projectiles: world.projectiles.map(actor =>
-                        actor === target
-                        ? { ...actor, mailbox: [...actor.mailbox, message] }
-                        : actor
-                    )
+                    enemies: updatedEnemies,
+                    projectiles: updatedProjectiles
                 };
             }
             
-            // Si le joueur n'est pas null, on peut tout traiter normalement
             return {
                 ...world,
                 player: target === world.player
-                        ? { ...world.player, mailbox: [...world.player.mailbox, message] }
-                        : world.player,
-                enemies: world.enemies.map(actor => 
-                    actor !== null && actor === target
-                    ? { ...actor, mailbox: [...actor.mailbox, message] }
-                    : actor
-                ),
-                projectiles: world.projectiles.map(actor =>
-                    actor === target
-                    ? { ...actor, mailbox: [...actor.mailbox, message] }
-                    : actor
-                )
+                    ? { ...world.player, mailbox: [...world.player.mailbox, message] }
+                    : world.player,
+                enemies: updatedEnemies,
+                projectiles: updatedProjectiles
             };
+            // // Si le joueur est null, on ne peut pas modifier ses propriétés
+            // if (world.player === null) {
+            //     return {
+            //         ...world,
+            //         enemies: world.enemies.map(actor => 
+            //             actor !== null && actor === target
+            //             ? { ...actor, mailbox: [...actor.mailbox, message] }
+            //             : actor
+            //         ),
+            //         projectiles: world.projectiles.map(actor =>
+            //             actor === target
+            //             ? { ...actor, mailbox: [...actor.mailbox, message] }
+            //             : actor
+            //         )
+            //     };
+            // }
+            
+            // // Si le joueur n'est pas null, on peut tout traiter normalement
+            // return {
+            //     ...world,
+            //     player: target === world.player
+            //             ? { ...world.player, mailbox: [...world.player.mailbox, message] }
+            //             : world.player,
+            //     enemies: world.enemies.map(actor => 
+            //         actor !== null && actor === target
+            //         ? { ...actor, mailbox: [...actor.mailbox, message] }
+            //         : actor
+            //     ),
+            //     projectiles: world.projectiles.map(actor =>
+            //         actor === target
+            //         ? { ...actor, mailbox: [...actor.mailbox, message] }
+            //         : actor
+            //     )
+            // };
         },
         sendMessageToAll: (world: World, message: Message): World => {
             return {
@@ -274,13 +302,13 @@ function generate_level(level: number): World {
         let world = createWorld(0);
         world.player = make_actor({ x: spaceshipX , y: spaceshipY}, ActorEnum.PLAYER);
         const enemyStartX = Math.floor(game_width / 2) - 45; // Center point minus half the total width of enemies
-    for (let i = 0; i < 10; ++i) {
-        world.enemies.push(make_actor({ x: enemyStartX + 10*i, y: 0 }, ActorEnum.ENEMY));
-    }
-    for (let j = 0; j < 10; ++j) { 
-        world.enemies.push(make_actor({ x: enemyStartX + 10*j, y: 5 }, ActorEnum.ENEMY));
-    }
-    complet_world = {...world};
+        for (let i = 0; i < 4; ++i) {
+            world.enemies.push(make_actor({ x: enemyStartX + 10*i, y: 0 }, ActorEnum.ENEMY));
+        }
+        for (let j = 0; j < 4; ++j) { 
+            world.enemies.push(make_actor({ x: enemyStartX + 10*j, y: 5 }, ActorEnum.ENEMY));
+        }
+        complet_world = {...world};
     }
     return complet_world;
 }

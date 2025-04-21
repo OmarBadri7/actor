@@ -58,6 +58,7 @@ let gameOverFreeze = false;
 let level = 1;
 let hiScore = 0;
 
+let isVictory = false;
 
 
 
@@ -262,6 +263,8 @@ function render() {
 
     mainScreen.draw();
 }
+
+
 function renderGameOver() {
     mainScreen.fill({ char: ' ' });
     drawBorders();
@@ -297,6 +300,70 @@ function renderGameOver() {
     mainScreen.draw();
 }
 
+
+
+function renderVictory() {
+    mainScreen.fill({ char: ' ' });
+    drawBorders();
+
+    // Afficher message de victoire
+    const victoryText = "YOU WIN!";
+    const scoreText = `SCORE: ${score.toString().padStart(6, '0')}`;
+    const restartOrQuitText = "Press ENTER to restart or CTRL + C to quit...";
+
+    // Message central de victoire
+    mainScreen.put({
+        x: Math.floor((game_width - victoryText.length) / 2) + border_width,
+        y: Math.floor(game_height / 2) - 1 + border_width,
+        attr: { color: 'green', bold: true, backgroundColor: 'yellow' }
+    }, victoryText);
+
+    // Afficher le score
+    mainScreen.put({
+        x: Math.floor((game_width - scoreText.length) / 2) + border_width,
+        y: Math.floor(game_height / 2) + 2 + border_width,
+        attr: { color: 'white', bold: true }
+    }, scoreText);
+
+    // Afficher le texte pour redémarrer ou quitter
+    mainScreen.put({
+        x: Math.floor((game_width - restartOrQuitText.length) / 2) + border_width,
+        y: Math.floor(game_height / 2) + 5 + border_width,
+        attr: { color: 'cyan' }
+    }, restartOrQuitText);
+
+    mainScreen.draw();
+}
+
+// function renderVictory() {
+//     mainScreen.fill({ char: ' ' });
+//     drawBorders();
+
+//     const victoryText = [
+//         "      ██    ██  █████  ██    ██ ███████  ██████   ██████  ██    ██ ",
+//         "      ██    ██ ██   ██ ██    ██ ██      ██   ██ ██    ██  ██  ██  ",
+//         "      ██    ██ ███████ ██    ██ █████   ██████  ██    ██   ████   ",
+//         "       ██  ██  ██   ██ ██    ██ ██      ██   ██ ██    ██    ██    ",
+//         "        ████   ██   ██  ██████  ███████ ██   ██  ██████     ██    ",
+//         "",
+//         "                         YOU DEFEATED THEM ALL!",
+//         "",
+//         "               Press ENTER to play again or CTRL+C to quit"
+//     ];
+
+//     const centerY = Math.floor(game_height / 2 - victoryText.length / 2);
+//     victoryText.forEach((line, index) => {
+//         mainScreen.put({
+//             x: Math.floor((game_width - line.length) / 2) + border_width,
+//             y: centerY + index + border_width,
+//             attr: { color: "green" }
+//         }, line);
+//     });
+
+//     mainScreen.draw();
+// }
+
+  
 //************************ GAME SETUP *******************************//
 t.terminal.clear();
 
@@ -310,10 +377,10 @@ t.terminal.on('key', (name: string) => {
 
     // Si le joueur est null, on ne fait rien ou on gère le cas de la touche ENTER pour redémarrer
     // On est dans le cas GAMEOVER 
-    if (world.player === null) {
+    if (world.player === null || isVictory) {
         if (name === 'ENTER') {
             const temp_score_former_life = score;
-
+            isVictory = false;
             // Réinitialiser le jeu
             world = Runtime.generate_level(0);
             if (world.player === null){
@@ -365,9 +432,15 @@ function update() {
             lifeUsed++;
             renderGameOver(); 
             gameOverFreeze = true;
-
         }
-    } else {
+    }
+    // Vérification de la victoire
+    else if (world.enemies.filter(enemy => enemy !== null).length === 0) {
+        isVictory = true;
+        renderVictory();  
+        // gameOverFreeze = true; 
+    } 
+    else {
         score = world.player.score;
         render();   
         gameOverFreeze = false;
