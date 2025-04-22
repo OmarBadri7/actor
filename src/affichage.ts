@@ -59,7 +59,9 @@ let level = 1;
 const hiScore = 0;
 
 let isVictory = false;
+let isFinished = false;
 
+const Max_num_level = 1;
 
 
 //************************* VAISSEAU SPATIAL *************************//
@@ -237,7 +239,7 @@ function renderStatusBar() {
     );
 
     //center-aligned level
-    const levelText = `LEVEL: ${level}`;
+    const levelText = `LEVEL: ${world.level}`;
     statusBuffer.put(
         { x: Math.floor((game_width - levelText.length) / 2), y: 0 },
         levelText,
@@ -316,7 +318,7 @@ function renderGameOver() {
 
 
 
-function renderVictory() {
+function renderVictory(bool : boolean) {
     mainScreen.fill({ char: ' ' });
     drawBorders();
     
@@ -332,6 +334,14 @@ function renderVictory() {
         "YOU DEFEATED THEM ALL!",
         "",
         "Press ENTER to play again or CTRL+C to quit"
+    ];
+
+    const FinalVictoryMessage = [
+        "YOU COMPLETED ALL THE LEVELS !",
+        "",
+        "CONGRATULATIONS !!!",
+        "",
+        "Press CTRL+C to exit"
     ];
     
     const centerY = Math.floor(game_height / 2 - (victoryAscii.length + victoryMessage.length) / 2);
@@ -349,6 +359,18 @@ function renderVictory() {
     const spacing = 2;
 
     // Afficher les messages centrés réellement (avec trim)
+
+    if(bool){
+        FinalVictoryMessage.forEach((line, index) => {
+            const trimmedLine = line.trim();
+            mainScreen.put({
+                x: Math.floor((game_width - trimmedLine.length) / 2) + border_width,
+                y: centerY + victoryAscii.length + spacing + index + border_width,
+                attr: { color: "white", bold: true }
+            }, trimmedLine);
+        });
+    }
+    else{
     victoryMessage.forEach((line, index) => {
         const trimmedLine = line.trim();
         mainScreen.put({
@@ -357,7 +379,7 @@ function renderVictory() {
             attr: { color: "white", bold: true }
         }, trimmedLine);
     });
-
+    }
     mainScreen.draw();
 }
 
@@ -455,7 +477,8 @@ function update() {
     // Vérification de la victoire
     else if (world.enemies.filter(enemy => enemy !== null).length === 0) {
         isVictory = true;
-        renderVictory();  
+        isFinished = Max_num_level === world.level;
+        renderVictory(isFinished);  
         // gameOverFreeze = true; 
     } 
     else {
