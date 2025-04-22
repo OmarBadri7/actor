@@ -24,6 +24,32 @@ type World = {
     GoToNextLevel: (world: World, level: number) => World;
 }
 
+
+// type GameState = {
+//     history: World[];
+//     currentTick: number;
+// };
+//
+// function gameTick(state: GameState): GameState{
+//     const nextWorld = state.history[state.currentTick];
+//     return {
+//         history: [...state.history.slice(0, state.currentTick+1), nextWorld],
+//         currentTick: state.currentTick + 1,
+//     }
+// }
+//
+// function jumpTo(state: GameState, tick: number): GameState {
+//     return {
+//         ...state,
+//         currentTick: tick,
+//     };
+// }
+//
+// function getCurrentWorld(state: GameState): World {
+//     return state.history[state.currentTick];
+// }
+//
+//
 function checkBoxCollision(
     x1: number, y1: number, width1: number, height1: number,
     x2: number, y2: number, width2: number, height2: number ): boolean {
@@ -305,7 +331,7 @@ function createWorld(world_level: number): World {
             const updatedEnemiesProjectilesData = allEnemiesProjectiles.map(proj =>
                 proj.update({
                     ...proj,
-                    mailbox: [...proj.mailbox, { key: "move", params: [{ x: 0, y: 1 }] }, tickMessage]
+                    mailbox: [...proj.mailbox, { key: "move", params: [{ x: 0, y: 0.2 }] }, tickMessage]
                 }));
             // 4) On collecte les acteurs mis à jour (filtrés null)
             const updatedPlayer = updatedPlayerData.updatedActor;
@@ -395,7 +421,7 @@ function getLeftmostActor(actors: Array<Actor | null>): Actor | null{
 let OrientationOfMoves = 0;
 
 function paramsMoveLevel(world: World): Position{
-    const position = {x: 0, y : 0.125};
+    const position = {x: 0, y : 0.0400};
     if((world.level === 0) || (world.level === 1)){
         return position;
     }
@@ -403,21 +429,21 @@ function paramsMoveLevel(world: World): Position{
         if(OrientationOfMoves === 0){
             let leftActor = getLeftmostActor(world.enemies);
             if (leftActor!.location.x > Math.floor(spaceshipWidth/2)){
-                return {x: -1, y : 0.125};
+                return {x: -1, y : 0.400};
             }
             else{
                 OrientationOfMoves = 1;
-                return {x: 1, y : 0.125};
+                return {x: 1, y : 0.400};
             }
         }
         let rightActor = getrightmostActor(world.enemies);
         if (OrientationOfMoves === 1){
             if (rightActor!.location.x < game_width){
-                return {x: 1, y : 0.125};
+                return {x: 1, y : 0.400};
             }
             else{
                 OrientationOfMoves = 0;
-                return {x: -1, y : 0.125};
+                return {x: -1, y : 0.400};
             }
         }
     }

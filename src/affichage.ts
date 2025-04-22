@@ -528,7 +528,7 @@ function update() {
  
 
 //start game loop
-setInterval(update, 30); // 33 fps
+setInterval(update, 30); // 33 fps car 1000/30
 
 export {
     spaceshipWidth,
