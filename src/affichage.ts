@@ -341,7 +341,7 @@ function renderVictory(bool : boolean) {
         "",
         "CONGRATULATIONS !!!",
         "",
-        "Press CTRL+C to exit"
+        "Press ENTER to start again or CTRL+C to exit"
     ];
     
     const centerY = Math.floor(game_height / 2 - (victoryAscii.length + victoryMessage.length) / 2);
@@ -403,7 +403,7 @@ t.terminal.on('key', (name: string) => {
             const temp_score_former_life = score;
             isVictory = false;
             // Réinitialiser le jeu
-            world = Runtime.generate_level(0);
+            world = Runtime.generate_level(world.level);
             if (world.player === null){
                 throw new Error("Player ne devrait pas être nul");
             }
@@ -500,4 +500,5 @@ export {
     enemyWidth,
     enemyHeight,
     game_width,
+    Max_num_level,
 };
