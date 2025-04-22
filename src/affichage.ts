@@ -7,7 +7,7 @@ import * as Runtime from "../src/runtime.js";
 import * as Position from "../src/position.js";
 import * as Message from "../src/message.js";
 
-const moveSpeed = 1; //augmenter la vitesse du vaisseau
+const moveSpeed = 2; //augmenter la vitesse du vaisseau
 const enemyMoveCounter = 0; //compteur pour ralentir les ennemis
 
 //******************* SCREEN LAYOUT CONFIG *****************************/
