@@ -70,7 +70,7 @@ const hiScore = 0;
 let isVictory = false;
 let isFinished = false;
 
-const maxNumLevel = 1;
+const MaxNumLevel = 2;
 
 
 //************************* VAISSEAU SPATIAL *************************//
@@ -514,7 +514,7 @@ function update() {
     // Vérification de la victoire
     else if (world.enemies.filter(enemy => enemy !== null).length === 0) {
         isVictory = true;
-        isFinished = maxNumLevel === world.level;
+        isFinished = MaxNumLevel === world.level;
         renderVictory(isFinished);  
         // gameOverFreeze = true; 
     } 
@@ -539,5 +539,5 @@ export {
     enemyHeight,
     game_width,
     ammoStringConst,
-    maxNumLevel,
+    MaxNumLevel
 };
