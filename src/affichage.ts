@@ -58,7 +58,7 @@ let gameOverFreeze = false;
 const ammoStringConst = "████████"; // sert pour config actor
 let ammoString = "████████";    // sert à l'affichage (va varier)
 let lastShootTime = 0;
-const shootCooldown = 100; // 100ms entre chaque tir
+const shootCooldown = 50; // 100ms entre chaque tir
 let spaceTimeout: NodeJS.Timeout | null = null;
 let isSpacePressed = false;
 let reloadCooldownTimer = 0;
@@ -500,7 +500,7 @@ function update() {
     world = world.tick(world);
 
     if (reloadCooldownTimer > 0) {
-        reloadCooldownTimer -= 100; // ******** rapidité du reload
+        reloadCooldownTimer -= 300; // ******** rapidité du reload
         if (reloadCooldownTimer < 0) reloadCooldownTimer = 0;
     } else if (ammoString.length < ammoStringConst.length) {
         if (!(isSpacePressed)) {  
