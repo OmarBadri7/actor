@@ -68,7 +68,9 @@ let level = 1;
 const hiScore = 0;
 
 let isVictory = false;
+let isFinished = false;
 
+const maxNumLevel = 1;
 
 
 //************************* VAISSEAU SPATIAL *************************//
@@ -246,7 +248,7 @@ function renderStatusBar() {
     );
 
     //center-aligned level
-    const levelText = `LEVEL: ${level}`;
+    const levelText = `LEVEL: ${world.level}`;
     statusBuffer.put(
         { x: Math.floor((game_width - levelText.length) / 2), y: 0 },
         levelText,
@@ -325,7 +327,7 @@ function renderGameOver() {
 
 
 
-function renderVictory() {
+function renderVictory(bool : boolean) {
     mainScreen.fill({ char: ' ' });
     drawBorders();
     
@@ -340,7 +342,15 @@ function renderVictory() {
     const victoryMessage = [
         "YOU DEFEATED THEM ALL!",
         "",
-        "Press ENTER to play again or CTRL+C to quit"
+        "Press ENTER to pass to the next level or CTRL+C to quit"
+    ];
+
+    const FinalVictoryMessage = [
+        "YOU COMPLETED ALL THE LEVELS !",
+        "",
+        "CONGRATULATIONS !!!",
+        "",
+        "Press ENTER to start again or CTRL+C to exit"
     ];
     
     const centerY = Math.floor(game_height / 2 - (victoryAscii.length + victoryMessage.length) / 2);
@@ -358,6 +368,18 @@ function renderVictory() {
     const spacing = 2;
 
     // Afficher les messages centrés réellement (avec trim)
+
+    if(bool){
+        FinalVictoryMessage.forEach((line, index) => {
+            const trimmedLine = line.trim();
+            mainScreen.put({
+                x: Math.floor((game_width - trimmedLine.length) / 2) + border_width,
+                y: centerY + victoryAscii.length + spacing + index + border_width,
+                attr: { color: "white", bold: true }
+            }, trimmedLine);
+        });
+    }
+    else{
     victoryMessage.forEach((line, index) => {
         const trimmedLine = line.trim();
         mainScreen.put({
@@ -366,7 +388,7 @@ function renderVictory() {
             attr: { color: "white", bold: true }
         }, trimmedLine);
     });
-
+    }
     mainScreen.draw();
 }
 
@@ -383,12 +405,13 @@ t.terminal.on('key', (name: string) => {
 
     // Si le joueur est null, on ne fait rien ou on gère le cas de la touche ENTER pour redémarrer
     // On est dans le cas GAMEOVER 
-    if (world.player === null) {
+    if(gameOverFreeze === true){
+    // if (world.player === null || (world.enemies.filter(enemy => enemy !== null).length !== 0 && world.enemies.filter(enemy => enemy?.location.y! <= game_height).length === 0 )) {
         if (name === 'ENTER') {
             const temp_score_former_life = score;
             isVictory = false;
             // Réinitialiser le jeu
-            world = Runtime.generate_level(0);
+            world = Runtime.generate_level(world.level);
             if (world.player === null){
                 throw new Error("Player ne devrait pas être nul");
             }
@@ -429,9 +452,9 @@ t.terminal.on('key', (name: string) => {
         }
     }
 
-    const centerX = world.player.location.x + Math.floor(spaceshipWidth / 2) - 1;
+    const centerX = world.player?.location.x! + Math.floor(spaceshipWidth / 2) - 1;
 
-    if (name === 'LEFT' && world.player.location.x > 0) { 
+    if (name === 'LEFT' && world.player?.location.x! > 0) { 
         const message: Message.Message = { key : "move", params : [{x : -moveSpeed, y : 0}]};
         world = world.sendMessageToParticular(world, world.player, message);
         spaceshipX = world.player!.location.x; // Keep spaceshipX in sync
@@ -481,7 +504,7 @@ function update() {
         }
     }
 
-    if (world.player === null) {
+    if (world.player === null || (world.enemies.filter(enemy => enemy !== null).length !== 0 && world.enemies.filter(enemy => enemy?.location.y! <= game_height).length === 0 )) {
         if (!gameOverFreeze) {
             lifeUsed++;
             renderGameOver(); 
@@ -491,7 +514,8 @@ function update() {
     // Vérification de la victoire
     else if (world.enemies.filter(enemy => enemy !== null).length === 0) {
         isVictory = true;
-        renderVictory();  
+        isFinished = maxNumLevel === world.level;
+        renderVictory(isFinished);  
         // gameOverFreeze = true; 
     } 
     else {
@@ -515,4 +539,5 @@ export {
     enemyHeight,
     game_width,
     ammoStringConst,
+    maxNumLevel,
 };

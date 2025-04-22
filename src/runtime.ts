@@ -1,7 +1,7 @@
 import { Actor, ActorEnum, make_actor } from "#src/actors.js";
 import { Position, position_add } from "#src/position";
 import { Message } from "#src/message.js";
-import { spaceshipX, spaceshipY, game_width, spaceshipWidth, spaceshipHeight, enemyWidth, enemyHeight } from "#src/affichage.js";
+import { spaceshipX, spaceshipY, game_width, spaceshipWidth, spaceshipHeight, enemyWidth, enemyHeight, maxNumLevel } from "#src/affichage.js";
 
 
 type World = {
@@ -280,8 +280,8 @@ function createWorld(world_level: number): World {
                 ];
             
                 // On ajoute aléatoirement le message "shoot"
-                if(world.level === 0) {
-                    const shouldShoot = Math.random() < 0.01; // Par exemple, 30% de chance de tirer
+                if(world.level >= 1) {
+                    const shouldShoot = Math.random() < 0.01; // Par exemple, 1% de chance de tirer
                     if (shouldShoot) {
                         mailbox.push({ key: "shoot", params: [] });
                     }
@@ -347,6 +347,9 @@ function createWorld(world_level: number): World {
         },
 
         GoToNextLevel: (World: World, level: number): World => {
+            if(World.level === maxNumLevel){
+                return generate_level(0);
+            }
             return generate_level(World.level + 1);
         }
 
