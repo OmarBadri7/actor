@@ -75,7 +75,7 @@ let reloadCooldownTimer = 0;
 const reloadCooldown = 1000; // 1 seconde entre chaque recharge
 
 let level = 1;
-const hiScore = 0;
+let hiScore = 0;
 
 let isVictory = false;
 let isFinished = false;
@@ -582,11 +582,16 @@ function launchGame() {
                 process.exit();
             }
             return; // Ne pas traiter d'autres touches si le joueur est null
-        }else if(isVictory){
 
+        }else if(isVictory){
             if (name === 'ENTER') {
-                const temp_score_former_life = score;
-                const temp_health_former_life = health_during_life;
+
+                if (score > hiScore){
+                    hiScore = score;
+                }
+
+                const temp_score_former_life = (MaxNumLevel !== world.level) ? score : 0; // si victoire et dernier niveau alors on remet le score à 0
+                const temp_health_former_life = (MaxNumLevel !== world.level) ? health_during_life : 100; //  si victoire et dernier niveau alors vie du joueur vaut 100
 
                 world = world.GoToNextLevel(world, world.level);
                 if (world.player === null){
@@ -594,7 +599,7 @@ function launchGame() {
                 }
                 else{
                     world.player.score = (lifeUsed !== 3) ? temp_score_former_life : 0;
-                    world.player.health = (lifeUsed !== 3 || MaxNumLevel === world.level ) ? temp_health_former_life : 0;
+                    world.player.health = (lifeUsed !== 3) ? temp_health_former_life : 0;
 
                     ammoString = ammoStringConst;
 
