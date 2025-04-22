@@ -276,7 +276,7 @@ function createWorld(world_level: number): World {
                 // On commence avec les messages de base
                 const mailbox : Message[] = [
                     ...enemy.mailbox,
-                    { key: "move", params: [paramsMoveLevel(world_level)] },
+                    { key: "move", params: [paramsMoveLevel(world)] },
                 ];
             
                 // On ajoute aléatoirement le message "shoot"
@@ -373,10 +373,53 @@ function generate_level(level: number): World {
     // return complet_world;
 }
 
-function paramsMoveLevel(level: number): Position{
+function getLeftmostActor(actors: Array<Actor | null>): Actor | null{
+    return actors.filter((a): a is Actor => a !== null).reduce<Actor | null>((best, current) => {
+        if (best === null || current.location.x < best.location.x) {
+          return current;
+        }
+        return best;
+      }, null);
+  }
+
+  function getrightmostActor(actors: Array<Actor | null>): Actor | null {
+    return actors.filter((a): a is Actor => a !== null).reduce<Actor | null>((best, current) => {
+        if (best === null || current.location.x > best.location.x) {
+          return current;
+        }
+        return best;
+      }, null);
+  }
+
+
+let OrientationOfMoves = 0;
+
+function paramsMoveLevel(world: World): Position{
     const position = {x: 0, y : 0.125};
-    if(level === 0){
+    if((world.level === 0) || (world.level === 1)){
         return position;
+    }
+    else{
+        if(OrientationOfMoves === 0){
+            let leftActor = getLeftmostActor(world.enemies);
+            if (leftActor!.location.x > Math.floor(spaceshipWidth/2)){
+                return {x: -1, y : 0.125};
+            }
+            else{
+                OrientationOfMoves = 1;
+                return {x: 1, y : 0.125};
+            }
+        }
+        let rightActor = getrightmostActor(world.enemies);
+        if (OrientationOfMoves === 1){
+            if (rightActor!.location.x < game_width){
+                return {x: 1, y : 0.125};
+            }
+            else{
+                OrientationOfMoves = 0;
+                return {x: -1, y : 0.125};
+            }
+        }
     }
     return position;
 }

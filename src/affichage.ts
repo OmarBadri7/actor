@@ -61,7 +61,7 @@ const hiScore = 0;
 let isVictory = false;
 let isFinished = false;
 
-const Max_num_level = 1;
+const Max_num_level = 2;
 
 
 //************************* VAISSEAU SPATIAL *************************//
