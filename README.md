@@ -25,7 +25,7 @@ il faut faire les commandes suivantes:
 ```bash
 mkdir -p ~/.local/share/fonts
 cd ~/.local/share/fonts
-wget https://github.com/ryanoasis/nerd-fonts/releases/latest/download/RobotoMono.zip
+wget https://github.com/ryanoasis/nerd-fonts/releases/download/v3.3.0/RobotoMono.zip 
 unzip RobotoMono.zip
 rm RobotoMono.zip
 fc-cache -fv
