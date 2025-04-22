@@ -17,5 +17,18 @@ Notre jeu a été pensé pour jouer avec un rafraichissement du clavier plus él
 xset r rate 250 50 &
 ```
 
+Et il faut installer une police d'écriture [sur ce site ](https://www.nerdfonts.com/) pour cela
+il faut faire les commandes suivantes:
+
+**Exemple d'installation pour la police d'écriture Roboto**
+
+```bash
+mkdir -p ~/.local/share/fonts
+cd ~/.local/share/fonts
+wget https://github.com/ryanoasis/nerd-fonts/releases/latest/download/RobotoMono.zip
+unzip RobotoMono.zip
+rm RobotoMono.zip
+fc-cache -fv
+```
 
 
