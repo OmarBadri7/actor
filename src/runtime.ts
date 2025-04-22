@@ -307,7 +307,7 @@ function createWorld(world_level: number): World {
             
                 // On ajoute aléatoirement le message "shoot"
                 if(world.level >= 1) {
-                    const shouldShoot = Math.random() < 0.01; // Par exemple, 1% de chance de tirer
+                    const shouldShoot = Math.random() < 0.005; // Par exemple, 1% de chance de tirer
                     if (shouldShoot) {
                         mailbox.push({ key: "shoot", params: [] });
                     }
@@ -429,21 +429,21 @@ function paramsMoveLevel(world: World): Position{
         if(OrientationOfMoves === 0){
             let leftActor = getLeftmostActor(world.enemies);
             if (leftActor!.location.x > Math.floor(spaceshipWidth/2)){
-                return {x: -1, y : 0.400};
+                return {x: -0.25, y : 0.0500};
             }
             else{
                 OrientationOfMoves = 1;
-                return {x: 1, y : 0.400};
+                return {x: 0.25, y : 0.0500};
             }
         }
         let rightActor = getrightmostActor(world.enemies);
         if (OrientationOfMoves === 1){
             if (rightActor!.location.x < game_width){
-                return {x: 1, y : 0.400};
+                return {x: 0.25, y : 0.0500};
             }
             else{
                 OrientationOfMoves = 0;
-                return {x: -1, y : 0.400};
+                return {x: -0.25, y : 0.0500};
             }
         }
     }

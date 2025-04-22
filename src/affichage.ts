@@ -396,7 +396,7 @@ function renderVictory(bool : boolean) {
 //************************ GAME SETUP *******************************//
 t.terminal.clear();
 
-let world = Runtime.generate_level(0);
+let world = Runtime.generate_level(2);
 //gestion du clavier
 t.terminal.grabInput(true);
 
