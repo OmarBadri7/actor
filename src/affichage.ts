@@ -333,7 +333,7 @@ function renderVictory(bool : boolean) {
     const victoryMessage = [
         "YOU DEFEATED THEM ALL!",
         "",
-        "Press ENTER to play again or CTRL+C to quit"
+        "Press ENTER to pass to the next level or CTRL+C to quit"
     ];
 
     const FinalVictoryMessage = [
