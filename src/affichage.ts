@@ -375,7 +375,8 @@ t.terminal.on('key', (name: string) => {
 
     // Si le joueur est null, on ne fait rien ou on gère le cas de la touche ENTER pour redémarrer
     // On est dans le cas GAMEOVER 
-    if (world.player === null) {
+    if(gameOverFreeze === true){
+    // if (world.player === null || (world.enemies.filter(enemy => enemy !== null).length !== 0 && world.enemies.filter(enemy => enemy?.location.y! <= game_height).length === 0 )) {
         if (name === 'ENTER') {
             const temp_score_former_life = score;
             isVictory = false;
@@ -421,9 +422,9 @@ t.terminal.on('key', (name: string) => {
         }
     }
 
-    const centerX = world.player.location.x + Math.floor(spaceshipWidth / 2) - 1;
+    const centerX = world.player?.location.x! + Math.floor(spaceshipWidth / 2) - 1;
 
-    if (name === 'LEFT' && world.player.location.x > 0) { 
+    if (name === 'LEFT' && world.player?.location.x! > 0) { 
         const message: Message.Message = { key : "move", params : [{x : -moveSpeed, y : 0}]};
         world = world.sendMessageToParticular(world, world.player, message);
         spaceshipX = world.player!.location.x; // Keep spaceshipX in sync
@@ -444,8 +445,7 @@ t.terminal.on('key', (name: string) => {
 //mise à jour du jeu
 function update() {
     world = world.tick(world);
-
-    if (world.player === null) {
+    if (world.player === null || (world.enemies.filter(enemy => enemy !== null).length !== 0 && world.enemies.filter(enemy => enemy?.location.y! <= game_height).length === 0 )) {
         if (!gameOverFreeze) {
             lifeUsed++;
             renderGameOver(); 

@@ -280,8 +280,8 @@ function createWorld(world_level: number): World {
                 ];
             
                 // On ajoute aléatoirement le message "shoot"
-                if(world.level === 0) {
-                    const shouldShoot = Math.random() < 0.01; // Par exemple, 30% de chance de tirer
+                if(world.level >= 1) {
+                    const shouldShoot = Math.random() < 0.01; // Par exemple, 1% de chance de tirer
                     if (shouldShoot) {
                         mailbox.push({ key: "shoot", params: [] });
                     }
