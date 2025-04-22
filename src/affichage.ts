@@ -495,7 +495,7 @@ function update() {
     world = world.tick(world);
 
     if (reloadCooldownTimer > 0) {
-        reloadCooldownTimer -= 100; // rapidité du reload
+        reloadCooldownTimer -= 100; // ******** rapidité du reload
         if (reloadCooldownTimer < 0) reloadCooldownTimer = 0;
     } else if (ammoString.length < ammoStringConst.length) {
         if (!(isSpacePressed && ammoString.length === 0)) {  
@@ -528,7 +528,7 @@ function update() {
  
 
 //start game loop
-setInterval(update, 100);
+setInterval(update, 30); // 33 fps
 
 export {
     spaceshipWidth,

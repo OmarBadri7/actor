@@ -114,7 +114,6 @@ function make_actor(p: Position, type: ActorEnum): Actor {
         score,
         location: p,
         mailbox,
-        // lastMessageIndex,
         send,
         actions: { "move" : move, "collide" : collide, "tick": tick, "shoot": shoot, "spawn": spawn },
         update,
