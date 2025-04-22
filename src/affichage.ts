@@ -55,13 +55,22 @@ let score = 0;
 let lifeUsed = 0;
 let gameOverFreeze = false;
 
+const ammoStringConst = "████████"; // sert pour config actor
+let ammoString = "████████";    // sert à l'affichage (va varier)
+let lastShootTime = 0;
+const shootCooldown = 100; // 100ms entre chaque tir
+let spaceTimeout: NodeJS.Timeout | null = null;
+let isSpacePressed = false;
+let reloadCooldownTimer = 0;
+const reloadCooldown = 1000; // 1 seconde entre chaque recharge
+
 let level = 1;
 const hiScore = 0;
 
 let isVictory = false;
 let isFinished = false;
 
-const Max_num_level = 2;
+const MaxNumLevel = 2;
 
 
 //************************* VAISSEAU SPATIAL *************************//
@@ -261,7 +270,7 @@ function renderStatusBar() {
 
     statusBuffer.put(
         {x: 18, y: 2},
-        "AMMO: ████████",
+        `AMMO: ${ammoString}`,
 
     );
 }
@@ -387,7 +396,6 @@ function renderVictory(bool : boolean) {
 //************************ GAME SETUP *******************************//
 t.terminal.clear();
 
-
 let world = Runtime.generate_level(0);
 //gestion du clavier
 t.terminal.grabInput(true);
@@ -457,16 +465,45 @@ t.terminal.on('key', (name: string) => {
         spaceshipX = world.player!.location.x; // Keep spaceshipX in sync
     }
     if (name === ' ') {
-        //tirer un laser
-        const laserX : Message.Message = { key : "shoot", params: [] };
-        world = world.sendMessageToParticular(world, world.player, laserX);
+        isSpacePressed = true;
+
+        if (spaceTimeout) {
+            clearTimeout(spaceTimeout);
+        }
+        spaceTimeout = setTimeout(() => {
+            isSpacePressed = false;
+            spaceTimeout = null;
+        }, 10);
+
+        const now = Date.now();
+        if (ammoString.length > 0 && now - lastShootTime >= shootCooldown) {
+            const laserX: Message.Message = { key: "shoot", params: [] };
+            world = world.sendMessageToParticular(world, world.player, laserX);
+            ammoString = ammoString.slice(0, -1);
+            lastShootTime = now;  // mets à jour le temps du dernier tir
+        }
     }
+
+
     if (name === 'CTRL_C') process.exit();
 });
 
+
 //mise à jour du jeu
+
 function update() {
     world = world.tick(world);
+
+    if (reloadCooldownTimer > 0) {
+        reloadCooldownTimer -= 100; // rapidité du reload
+        if (reloadCooldownTimer < 0) reloadCooldownTimer = 0;
+    } else if (ammoString.length < ammoStringConst.length) {
+        if (!(isSpacePressed && ammoString.length === 0)) {  
+            ammoString = ammoString.concat("█");
+            reloadCooldownTimer = reloadCooldown; // reset timer
+        }
+    }
+
     if (world.player === null || (world.enemies.filter(enemy => enemy !== null).length !== 0 && world.enemies.filter(enemy => enemy?.location.y! <= game_height).length === 0 )) {
         if (!gameOverFreeze) {
             lifeUsed++;
@@ -477,12 +514,13 @@ function update() {
     // Vérification de la victoire
     else if (world.enemies.filter(enemy => enemy !== null).length === 0) {
         isVictory = true;
-        isFinished = Max_num_level === world.level;
+        isFinished = MaxNumLevel === world.level;
         renderVictory(isFinished);  
         // gameOverFreeze = true; 
     } 
     else {
         score = world.player.score;
+        
         render();   
         gameOverFreeze = false;
     }
@@ -500,5 +538,6 @@ export {
     enemyWidth,
     enemyHeight,
     game_width,
-    Max_num_level,
+    ammoStringConst,
+    MaxNumLevel
 };

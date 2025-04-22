@@ -1,7 +1,7 @@
 import { Actor, ActorEnum, make_actor } from "#src/actors.js";
 import { Position, position_add } from "#src/position";
 import { Message } from "#src/message.js";
-import { spaceshipX, spaceshipY, game_width, spaceshipWidth, spaceshipHeight, enemyWidth, enemyHeight, Max_num_level } from "#src/affichage.js";
+import { spaceshipX, spaceshipY, game_width, spaceshipWidth, spaceshipHeight, enemyWidth, enemyHeight, MaxNumLevel} from "#src/affichage.js";
 
 
 type World = {
@@ -347,7 +347,7 @@ function createWorld(world_level: number): World {
         },
 
         GoToNextLevel: (World: World, level: number): World => {
-            if(World.level === Max_num_level){
+            if(World.level === MaxNumLevel){
                 return generate_level(0);
             }
             return generate_level(World.level + 1);
