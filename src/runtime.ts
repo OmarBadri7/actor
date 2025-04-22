@@ -199,8 +199,8 @@ function createWorld(world_level: number): World {
                 if (checkBoxCollision(
                     projectile.location.x, projectile.location.y, 
                 hitboxes[ActorEnum.PROJECTILE].width, hitboxes[ActorEnum.PROJECTILE].height,
-                player.location.x - Math.floor(hitboxes[ActorEnum.PLAYER].width / 2), player.location.y,
-                hitboxes[ActorEnum.PLAYER].width, hitboxes[ActorEnum.PLAYER].height
+                player.location.x, player.location.y,
+                hitboxes[ActorEnum.PLAYER].width + 1, hitboxes[ActorEnum.PLAYER].height
                 )) {
                     const collisionMessage: Message = { key: "collide", params: [] };
                     projectile.mailbox.push(collisionMessage);
@@ -371,7 +371,7 @@ function generate_level(level: number): World {
 }
 
 function paramsMoveLevel(level: number): Position{
-    const position = {x: 0, y : 0.25};
+    const position = {x: 0, y : 0.125};
     if(level === 0){
         return position;
     }
