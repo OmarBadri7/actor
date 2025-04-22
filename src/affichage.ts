@@ -419,6 +419,7 @@ t.terminal.on('key', (name: string) => {
                 world.player.score = (lifeUsed !== 3) ? temp_score_former_life : 0;
                 // level = (lifeUsed !== 3) ? level : level + 1;
                 level = 1;
+                ammoString = ammoStringConst;
 
                 // quand on a perdu ses 3 vies
                 if (lifeUsed === 3){
@@ -443,6 +444,8 @@ t.terminal.on('key', (name: string) => {
                 world.player.score = (lifeUsed !== 3) ? temp_score_former_life : 0;
                 // level = (lifeUsed !== 3) ? level : level + 1;
                 level = 1;
+
+                ammoString = ammoStringConst;
 
                 // quand on a perdu ses 3 vies
                 if (lifeUsed === 3){
@@ -470,10 +473,12 @@ t.terminal.on('key', (name: string) => {
         if (spaceTimeout) {
             clearTimeout(spaceTimeout);
         }
+
+        //simuler le fait de relacher la touche espace
         spaceTimeout = setTimeout(() => {
             isSpacePressed = false;
             spaceTimeout = null;
-        }, 10);
+        }, 1000);
 
         const now = Date.now();
         if (ammoString.length > 0 && now - lastShootTime >= shootCooldown) {
@@ -498,7 +503,7 @@ function update() {
         reloadCooldownTimer -= 100; // ******** rapidité du reload
         if (reloadCooldownTimer < 0) reloadCooldownTimer = 0;
     } else if (ammoString.length < ammoStringConst.length) {
-        if (!(isSpacePressed && ammoString.length === 0)) {  
+        if (!(isSpacePressed)) {  
             ammoString = ammoString.concat("█");
             reloadCooldownTimer = reloadCooldown; // reset timer
         }
