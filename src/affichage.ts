@@ -58,7 +58,7 @@ let gameOverFreeze = false;
 const ammoStringConst = "████████"; // sert pour config actor
 let ammoString = "████████";    // sert à l'affichage (va varier)
 let lastShootTime = 0;
-const shootCooldown = 200; // 300ms entre chaque tir
+const shootCooldown = 100; // 100ms entre chaque tir
 let spaceTimeout: NodeJS.Timeout | null = null;
 let isSpacePressed = false;
 let reloadCooldownTimer = 0;
@@ -473,7 +473,7 @@ t.terminal.on('key', (name: string) => {
         spaceTimeout = setTimeout(() => {
             isSpacePressed = false;
             spaceTimeout = null;
-        }, 200);
+        }, 10);
 
         const now = Date.now();
         if (ammoString.length > 0 && now - lastShootTime >= shootCooldown) {
