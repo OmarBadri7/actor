@@ -31,5 +31,5 @@ rm RobotoMono.zip
 fc-cache -fv
 ```
 
-Si les coeurs et coeurs brisés ne s'affichent toujours pas lors du gameOver, il faut s'en doute activer cette police d'écriture 
-dans les fichiers configurations du terminal utilisé.
+Si les caractères unicode ne s'affichent toujours pas lors du gameOver ou durant l'affichage du jeu, 
+il faut s'en doute activer cette police d'écriture dans les fichiers configurations du terminal courant.
