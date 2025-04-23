@@ -49,6 +49,8 @@ const statusBuffer = new t.ScreenBuffer({
 });
 
 // *********************** CONST variables ****************************/
+const refresh = 30;
+
 const ammoStringConst = "████████"; // sert pour config actor
 const health = {
     full: "󰹞 󰹞 󰹞 󰹞",
@@ -79,6 +81,9 @@ let hiScore = 0;
 
 let isVictory = false;
 let isFinished = false;
+
+let isPaused = false;
+let gameIntervalId: ReturnType<typeof setInterval> | null = null;
 
 const MaxNumLevel = 2;
 
@@ -171,11 +176,11 @@ function renderGameContent() {
     //dessiner le vaisseau
     for (let i = 0; i < spaceshipHeight; i++) {
         for (let col = 0; col < spaceship[i].length; col++) {
-            if (world.player !== null){
+            if (stateGame.currentWorld.player !== null){
                 gameBuffer.put(
                     {
-                        x: world.player.location.x + col - 1,
-                        y: world.player.location.y + i,
+                        x: stateGame.currentWorld.player.location.x + col - 1,
+                        y: stateGame.currentWorld.player.location.y + i,
                         attr: { color: 'white' },  //couleur du texte
                         wrap: false,               //pas de retour à la ligne automatique
                         dx: 0,                     //pas de décalage en x
@@ -189,7 +194,7 @@ function renderGameContent() {
 
 
     //dessiner les lasers
-    world.playerProj.forEach(laser => {
+    stateGame.currentWorld.playerProj.forEach(laser => {
         gameBuffer.put(
             {
                 x: laser.location.x,
@@ -203,7 +208,7 @@ function renderGameContent() {
         );
     });
 
-    world.enemiesProj.forEach(laser => {
+    stateGame.currentWorld.enemiesProj.forEach(laser => {
         gameBuffer.put(
             {
                 x: laser.location.x - 2,
@@ -218,7 +223,7 @@ function renderGameContent() {
     });
 
     //dessiner les ennemis
-    world.enemies
+    stateGame.currentWorld.enemies
     .filter(enemy => enemy !== null)
     .forEach(enemy => {
         const startX = enemy.location.x - Math.floor(enemyWidth / 2);
@@ -258,7 +263,7 @@ function renderStatusBar() {
     );
 
     //center-aligned level
-    const levelText = `LEVEL: ${world.level}`;
+    const levelText = `LEVEL: ${stateGame.currentWorld.level}`;
     statusBuffer.put(
         { x: Math.floor((game_width - levelText.length) / 2), y: 0 },
         levelText,
@@ -417,6 +422,7 @@ function startMenu() {
         const instructions = [
             "Utilisez les flèches pour déplacer votre vaisseau",
             "Appuyez sur ESPACE pour tirer",
+            "Appuyez sur TAB pour revenir en arrière",
             "Évitez les ennemis et leurs projectiles puis détruisez-les!",
             // "Collectez les bonus pour améliorer votre vaisseau",
             // "Survivez le plus longtemps possible!"
@@ -540,10 +546,152 @@ function renderVictory(bool : boolean) {
     mainScreen.draw();
 }
 
+
+function startGameLoop() {
+    if (!gameIntervalId) {
+        gameIntervalId = setInterval(update, refresh); // refresh === 30 ms ==> 33 fps
+    }
+}
+
+function resumeGameLoop() {
+    isPaused = false;
+    startGameLoop();
+}
+
+// function pauseAndShowSnapshotsMenu() {
+//     isPaused = true;
+//     if (gameIntervalId !== null) {
+//         clearInterval(gameIntervalId);
+//         gameIntervalId = null;
+//     }
+//     const choices = stateGame.history.map((snapshot, idx) => `Snapshot ${idx}`);
+//     t.terminal.clear();
+//     t.terminal.hideCursor(true);
+//     t.terminal.bold.cyan("Select a snapshot to load (ESC to resume):\n\n");
+//     t.terminal.singleColumnMenu(choices, {
+//         cancelable: true,
+//         selectedStyle: t.terminal.green.bold,
+//         exitOnUnexpected: true,
+//         keyBindings: {
+//             CANCEL: ['ESCAPE'],
+//             ENTER: ['ENTER']
+//         }
+//     }, (error: any, response: any) => {
+//         if (error) {
+//             t.terminal.clear();
+//             t.terminal.hideCursor(false);
+//             resumeGameLoop();
+//             return;
+//         }
+//         if (response.canceled) {
+//             t.terminal.clear();
+//             t.terminal.hideCursor(false);
+//             resumeGameLoop();
+//             return;
+//         }
+//         // Récupérer l'index choisi
+//         const idx = response.selectedIndex;
+//         // Utilisation de jumpTo
+//         stateGame = Runtime.jumpTo(stateGame, idx * 30);
+//         t.terminal.clear();
+//         t.terminal.hideCursor(false);
+//         render(); // afficher le snapshot sélectionné
+//         // Reste en pause, l'utilisateur doit appuyer ESC pour reprendre
+//     });
+// }
+
+function pauseAndShowSnapshotsMenu() {
+    isPaused = true;
+    if (gameIntervalId !== null) {
+        clearInterval(gameIntervalId);
+        gameIntervalId = null;
+    }
+
+    t.terminal.clear();
+    t.terminal.hideCursor(true);
+
+    const choices = stateGame.history.map((_, idx) => `Snapshot ${idx}`);
+    let currentSelection = 0;
+
+    // Fonction pour afficher le menu avec la sélection actuelle
+    function renderSnapshotMenu() {
+        t.terminal.clear();
+        t.terminal.moveTo(1, 1);
+        t.terminal.bold.cyan("Select a snapshot to load (ESC to resume):\n\n");
+
+        choices.forEach((choice, idx) => {
+            if (idx === currentSelection) {
+                t.terminal.yellow.bold(`  > ${choice}\n`);
+            } else {
+                t.terminal.white(`    ${choice}\n`);
+            }
+        });
+    }
+
+    // Afficher le menu initial
+    renderSnapshotMenu();
+
+    // Gestionnaire d'événements temporaire pour ce menu
+    function handleMenuKey(name: string) {
+        switch(name) {
+            case 'UP':
+                currentSelection = (currentSelection > 0) ? 
+                currentSelection - 1 : choices.length - 1;
+            renderSnapshotMenu();
+            break;
+
+            case 'DOWN':
+                currentSelection = (currentSelection < choices.length - 1) ? 
+                currentSelection + 1 : 0;
+            renderSnapshotMenu();
+            break;
+
+            case 'ENTER':
+                // Sélection d'un snapshot
+                const idx = currentSelection;
+
+            // Retirer l'écouteur temporaire
+            t.terminal.removeListener('key', handleMenuKey);
+
+            stateGame = Runtime.jumpTo(stateGame, idx * 30);
+            t.terminal.clear();
+            t.terminal.hideCursor(true);
+            render();
+            resumeGameLoop();
+            break;
+
+            case 'ESCAPE':
+                case 'TAB':
+                // Annuler et revenir au jeu
+                t.terminal.removeListener('key', handleMenuKey);
+            t.terminal.clear();
+            t.terminal.hideCursor(false);
+            resumeGameLoop();
+            break;
+
+            case 'CTRL_C':
+                t.terminal.hideCursor(false);
+            process.exit();
+            break;
+        }
+    }
+
+    // Ajouter l'écouteur d'événements temporaire pour ce menu uniquement
+    t.terminal.on('key', handleMenuKey);
+}
+
+
+
+
   
 //************************ GAME SETUP *******************************//
 
-let world = Runtime.generate_level(0); // on le met à l'extérieur car des fonctions plus haut l'utilise.
+const worldConst: Runtime.World = Runtime.generate_level(0); // on le met à l'extérieur car des fonctions plus haut l'utilise.
+let stateGame: Runtime.GameState = {
+    history: [worldConst],
+    currentTick: 0,
+    currentWorld: worldConst};
+// let world: Runtime.World = stateGame.currentWorld;
 
 function launchGame() {
     t.terminal.clear();
@@ -553,7 +701,6 @@ function launchGame() {
 
     t.terminal.on('key', (name: string) => {
 
-
         // Si le joueur est null, on ne fait rien ou on gère le cas de la touche ENTER pour redémarrer
         // On est dans le cas GAMEOVER 
         if(gameOverFreeze === true){
@@ -561,12 +708,12 @@ function launchGame() {
                 const temp_score_former_life = score;
                 isVictory = false;
                 // Réinitialiser le jeu
-                world = Runtime.generate_level((lifeUsed !== 3) ? world.level : 0); // recommencer au monde 0 quand on perd 3 vies.
-                    if (world.player === null){
+                stateGame.currentWorld = Runtime.generate_level((lifeUsed !== 3) ? stateGame.currentWorld.level : 0); // recommencer au monde 0 quand on perd 3 vies.
+                    if (stateGame.currentWorld.player === null){
                     throw new Error("Player ne devrait pas être nul");
                 }
                 else{
-                    world.player.score = (lifeUsed !== 3) ? temp_score_former_life : 0;
+                    stateGame.currentWorld.player.score = (lifeUsed !== 3) ? temp_score_former_life : 0;
                     ammoString = ammoStringConst;
 
                     // quand on a perdu ses 3 vies
@@ -583,23 +730,24 @@ function launchGame() {
             }
             return; // Ne pas traiter d'autres touches si le joueur est null
 
-        }else if(isVictory){
+        }
+        else if(isVictory){
             if (name === 'ENTER') {
 
                 if (score > hiScore){
                     hiScore = score;
                 }
 
-                const temp_score_former_life = (MaxNumLevel !== world.level) ? score : 0; // si victoire et dernier niveau alors on remet le score à 0
-                const temp_health_former_life = (MaxNumLevel !== world.level) ? health_during_life : 100; //  si victoire et dernier niveau alors vie du joueur vaut 100
+                const temp_score_former_life = (MaxNumLevel !== stateGame.currentWorld.level) ? score : 0; // si victoire et dernier niveau alors on remet le score à 0
+                const temp_health_former_life = (MaxNumLevel !== stateGame.currentWorld.level) ? health_during_life : 100; //  si victoire et dernier niveau alors vie du joueur vaut 100
 
-                world = world.GoToNextLevel(world, world.level);
-                if (world.player === null){
+                stateGame.currentWorld = stateGame.currentWorld.GoToNextLevel(stateGame.currentWorld, stateGame.currentWorld.level);
+                if (stateGame.currentWorld.player === null){
                     throw new Error("Player ne devrait pas être nul");
                 }
                 else{
-                    world.player.score = (lifeUsed !== 3) ? temp_score_former_life : 0;
-                    world.player.health = (lifeUsed !== 3) ? temp_health_former_life : 0;
+                    stateGame.currentWorld.player.score = (lifeUsed !== 3) ? temp_score_former_life : 0;
+                    stateGame.currentWorld.player.health = (lifeUsed !== 3) ? temp_health_former_life : 0;
 
                     ammoString = ammoStringConst;
 
@@ -611,18 +759,29 @@ function launchGame() {
             }
         }
 
-        const centerX = world.player?.location.x! + Math.floor(spaceshipWidth / 2) - 1;
-
-
-        if (name === 'LEFT' && world.player?.location.x! > 0) { 
-            const message: Message.Message = { key : "move", params : [{x : -moveSpeed, y : 0}]};
-            world = world.sendMessageToParticular(world, world.player, message);
-            spaceshipX = world.player!.location.x; // Keep spaceshipX in sync
+        if (isPaused) {
+            // Pendant la pause (menu snapshots), ignore ou traite seulement quelques touches ?
+            if (name === 'ESCAPE' || name === 'CTRL_C') {
+                // Quitter le menu / pause => reprendre la boucle
+                isPaused = false;
+                startGameLoop();
+            }
+            // ignore autres touches pendant pause
+            return;
         }
-        if (name === 'RIGHT' && world.player!.location.x < game_width - moveSpeed) {
+
+        const centerX = stateGame.currentWorld.player?.location.x! + Math.floor(spaceshipWidth / 2) - 1;
+
+
+        if (name === 'LEFT' && stateGame.currentWorld.player?.location.x! > 0) { 
+            const message: Message.Message = { key : "move", params : [{x : -moveSpeed, y : 0}]};
+            stateGame.currentWorld = stateGame.currentWorld.sendMessageToParticular(stateGame.currentWorld, stateGame.currentWorld.player, message);
+            spaceshipX = stateGame.currentWorld.player!.location.x; // Keep spaceshipX in sync
+        }
+        if (name === 'RIGHT' && stateGame.currentWorld.player!.location.x < game_width - moveSpeed) {
             const message: Message.Message = { key : "move", params : [{x : moveSpeed, y : 0}]};
-            world = world.sendMessageToParticular(world, world.player, message);
-            spaceshipX = world.player!.location.x; // Keep spaceshipX in sync
+            stateGame.currentWorld = stateGame.currentWorld.sendMessageToParticular(stateGame.currentWorld, stateGame.currentWorld.player, message);
+            spaceshipX = stateGame.currentWorld.player!.location.x; // Keep spaceshipX in sync
         }
         if (name === ' ') {
             isSpacePressed = true;
@@ -641,10 +800,14 @@ function launchGame() {
             const now = Date.now();
             if (ammoString.length > 0 && now - lastShootTime >= shootCooldown) {
                 const laserX: Message.Message = { key: "shoot", params: [] };
-                world = world.sendMessageToParticular(world, world.player, laserX);
+                stateGame.currentWorld = stateGame.currentWorld.sendMessageToParticular(stateGame.currentWorld, stateGame.currentWorld.player, laserX);
                 ammoString = ammoString.slice(0, -1);
                 lastShootTime = now;  // mets à jour le temps du dernier tir
             }
+        }
+        if (name === 'TAB') {
+            pauseAndShowSnapshotsMenu();
+            return;
         }
 
 
@@ -655,56 +818,67 @@ function launchGame() {
     });
 
 
-    //mise à jour du jeu
-
-    function update() {
-        world = world.tick(world);
-
-        // pour gérer le reload
-        if (reloadCooldownTimer > 0) {
-            reloadCooldownTimer -= 800; // ******** rapidité du reload
-            if (reloadCooldownTimer < 0) reloadCooldownTimer = 0;
-        } else if (ammoString.length < ammoStringConst.length) {
-            if (!(isSpacePressed)) {  
-                ammoString = ammoString.concat("█");
-                reloadCooldownTimer = reloadCooldown; // reset timer
-            }
-        }
-
-        if (world.player === null || (world.enemies.filter(enemy => enemy !== null).length !== 0 && world.enemies.filter(enemy => enemy?.location.y! <= game_height).length === 0 )) {
-            if (!gameOverFreeze) {
-                lifeUsed++;
-                renderGameOver(); 
-                gameOverFreeze = true;
-            }
-        }
-        // Vérification de la victoire
-        else if (world.enemies.filter(enemy => enemy !== null).length === 0) {
-            // enlever tous les projectiles ennemis en cours de mouvement lors de la victoire.
-            // il peut avoir des problèmes s'il reste au joueur un quart de health et qu'un projectile ennemi descend 
-            // (malgré l'écran de victoire). En effet, si la ligne en dessous est enlevée, on obtiendra un gameover 
-            // alors que l'écran de victoire est apparu
-            world.enemiesProj = [];
-            isVictory = true;
-            isFinished = MaxNumLevel === world.level;
-            renderVictory(isFinished);  
-        } 
-        else {
-            score = world.player.score;
-            health_during_life = world.player.health;
-
-            render();   
-            gameOverFreeze = false;
-            isVictory = false;
-        }
-    }
 
 
-    //start game loop
-    setInterval(update, 30); // 33 fps car 1000/30
+
+    startGameLoop();
 
 }
 
+
+//mise à jour du jeu
+function update() {
+    if (isPaused) return;
+
+    stateGame = Runtime.gameTick(stateGame);
+    // world = stateGame.currentWorld;
+
+    // pour gérer le reload
+    if (reloadCooldownTimer > 0) {
+        reloadCooldownTimer -= 800; // ******** rapidité du reload
+        if (reloadCooldownTimer < 0) reloadCooldownTimer = 0;
+    } else if (ammoString.length < ammoStringConst.length) {
+        if (!(isSpacePressed)) {  
+            ammoString = ammoString.concat("█");
+            reloadCooldownTimer = reloadCooldown; // reset timer
+        }
+    }
+
+    if (stateGame.currentWorld.player === null || (stateGame.currentWorld.enemies.filter(enemy => enemy !== null).length !== 0 && stateGame.currentWorld.enemies.filter(enemy => enemy?.location.y! <= game_height).length === 0 )) {
+        if (!gameOverFreeze) {
+            lifeUsed++;
+            renderGameOver(); 
+            gameOverFreeze = true;
+        }
+    }
+    // Vérification de la victoire
+    else if (stateGame.currentWorld.enemies.filter(enemy => enemy !== null).length === 0) {
+        // enlever tous les projectiles ennemis en cours de mouvement lors de la victoire.
+        // il peut avoir des problèmes s'il reste au joueur un quart de health et qu'un projectile ennemi descend 
+        // (malgré l'écran de victoire). En effet, si la ligne en dessous est enlevée, on obtiendra un gameover 
+        // alors que l'écran de victoire est apparu
+        stateGame.currentWorld.enemiesProj = [];
+        isVictory = true;
+        isFinished = MaxNumLevel === stateGame.currentWorld.level;
+        renderVictory(isFinished);  
+    } 
+    else {
+        score = stateGame.currentWorld.player.score;
+        health_during_life = stateGame.currentWorld.player.health;
+
+        render();   
+        gameOverFreeze = false;
+        isVictory = false;
+    }
+
+
+}
+
+
+
+
+// start game loop
+// setInterval(update, refresh); // 33 fps car 1000/30
 
 
 
@@ -722,5 +896,6 @@ export {
     enemyHeight,
     game_width,
     ammoStringConst,
-    MaxNumLevel
+    MaxNumLevel,
+    refresh,
 };

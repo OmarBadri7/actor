@@ -1,7 +1,7 @@
 import { Actor, ActorEnum, make_actor } from "#src/actors.js";
 import { Position, position_add } from "#src/position";
 import { Message } from "#src/message.js";
-import { spaceshipX, spaceshipY, game_width, spaceshipWidth, spaceshipHeight, enemyWidth, enemyHeight, MaxNumLevel} from "#src/affichage.js";
+import { spaceshipX, spaceshipY, game_width, spaceshipWidth, spaceshipHeight, enemyWidth, enemyHeight, MaxNumLevel, refresh} from "#src/affichage.js";
 
 
 type World = {
@@ -25,31 +25,51 @@ type World = {
 }
 
 
-// type GameState = {
-//     history: World[];
-//     currentTick: number;
-// };
-//
-// function gameTick(state: GameState): GameState{
-//     const nextWorld = state.history[state.currentTick];
-//     return {
-//         history: [...state.history.slice(0, state.currentTick+1), nextWorld],
-//         currentTick: state.currentTick + 1,
-//     }
-// }
-//
-// function jumpTo(state: GameState, tick: number): GameState {
-//     return {
-//         ...state,
-//         currentTick: tick,
-//     };
-// }
-//
-// function getCurrentWorld(state: GameState): World {
-//     return state.history[state.currentTick];
-// }
-//
-//
+type GameState = {
+    history: World[];          // snapshots espacés toutes les 30 frames
+    currentTick: number;       // nombre total de ticks écoulés
+    currentWorld: World;       // état "courant" actualisé à chaque tick
+};
+
+function gameTick(state: GameState): GameState {
+    const refresh = 30;
+
+    // Fait avancer l'état courant
+    const nextWorld = state.currentWorld.tick(state.currentWorld);
+
+    const nextTick = state.currentTick + 1;
+    const shouldAddToHistory = (nextTick % refresh === 0);
+
+    return {
+        currentTick: nextTick,
+        currentWorld: nextWorld,
+        history: shouldAddToHistory
+            ? [...state.history, nextWorld]    // on ajoute un snapshot chaque tranche de 30 ticks
+            : state.history,
+    };
+}
+
+function jumpTo(state: GameState, tick: number): GameState {
+    // Assurez-vous que le tick est valide
+    const historyIndex = Math.floor(tick / 30);
+    const historicalWorld = state.history[historyIndex];
+
+    // Tronquer l'historique jusqu'à l'index sélectionné (supprimer tous les snapshots après le point de retour choisi)
+    const truncatedHistory = state.history.slice(0, historyIndex + 1);
+
+    return {
+        ...state,
+        currentTick: tick,
+        currentWorld: historicalWorld,
+        history: truncatedHistory // Historique tronqué au point de retour
+    };
+}
+
+function getCurrentWorld(state: GameState): World {
+    return state.history[state.currentTick];
+}
+
+
 function checkBoxCollision(
     x1: number, y1: number, width1: number, height1: number,
     x2: number, y2: number, width2: number, height2: number ): boolean {
@@ -454,6 +474,9 @@ function paramsMoveLevel(world: World): Position{
 
 export {
     World,
+    GameState,
     createWorld,
-    generate_level
+    generate_level,
+    gameTick,
+    jumpTo,
 };
