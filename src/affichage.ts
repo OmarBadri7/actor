@@ -521,7 +521,6 @@ function renderVictory(bool : boolean) {
     // Espace entre les deux blocs
     const spacing = 2;
 
-    // Afficher les messages centrés réellement (avec trim)
 
     if(bool){
         FinalVictoryMessage.forEach((line, index) => {
@@ -557,48 +556,6 @@ function resumeGameLoop() {
     isPaused = false;
     startGameLoop();
 }
-
-// function pauseAndShowSnapshotsMenu() {
-//     isPaused = true;
-//     if (gameIntervalId !== null) {
-//         clearInterval(gameIntervalId);
-//         gameIntervalId = null;
-//     }
-//     const choices = stateGame.history.map((snapshot, idx) => `Snapshot ${idx}`);
-//     t.terminal.clear();
-//     t.terminal.hideCursor(true);
-//     t.terminal.bold.cyan("Select a snapshot to load (ESC to resume):\n\n");
-//     t.terminal.singleColumnMenu(choices, {
-//         cancelable: true,
-//         selectedStyle: t.terminal.green.bold,
-//         exitOnUnexpected: true,
-//         keyBindings: {
-//             CANCEL: ['ESCAPE'],
-//             ENTER: ['ENTER']
-//         }
-//     }, (error: any, response: any) => {
-//         if (error) {
-//             t.terminal.clear();
-//             t.terminal.hideCursor(false);
-//             resumeGameLoop();
-//             return;
-//         }
-//         if (response.canceled) {
-//             t.terminal.clear();
-//             t.terminal.hideCursor(false);
-//             resumeGameLoop();
-//             return;
-//         }
-//         // Récupérer l'index choisi
-//         const idx = response.selectedIndex;
-//         // Utilisation de jumpTo
-//         stateGame = Runtime.jumpTo(stateGame, idx * 30);
-//         t.terminal.clear();
-//         t.terminal.hideCursor(false);
-//         render(); // afficher le snapshot sélectionné
-//         // Reste en pause, l'utilisateur doit appuyer ESC pour reprendre
-//     });
-// }
 
 function pauseAndShowSnapshotsMenu() {
     isPaused = true;
@@ -647,10 +604,8 @@ function pauseAndShowSnapshotsMenu() {
             break;
 
             case 'ENTER':
-                // Sélection d'un snapshot
                 const idx = currentSelection;
 
-            // Retirer l'écouteur temporaire
             t.terminal.removeListener('key', handleMenuKey);
 
             stateGame = Runtime.jumpTo(stateGame, idx * 30);
@@ -662,7 +617,6 @@ function pauseAndShowSnapshotsMenu() {
 
             case 'ESCAPE':
                 case 'TAB':
-                // Annuler et revenir au jeu
                 t.terminal.removeListener('key', handleMenuKey);
             t.terminal.clear();
             t.terminal.hideCursor(false);
@@ -676,7 +630,6 @@ function pauseAndShowSnapshotsMenu() {
         }
     }
 
-    // Ajouter l'écouteur d'événements temporaire pour ce menu uniquement
     t.terminal.on('key', handleMenuKey);
 }
 
@@ -691,7 +644,6 @@ let stateGame: Runtime.GameState = {
     history: [worldConst],
     currentTick: 0,
     currentWorld: worldConst};
-// let world: Runtime.World = stateGame.currentWorld;
 
 function launchGame() {
     t.terminal.clear();

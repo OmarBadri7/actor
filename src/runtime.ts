@@ -34,7 +34,6 @@ type GameState = {
 function gameTick(state: GameState): GameState {
     const refresh = 30;
 
-    // Fait avancer l'état courant
     const nextWorld = state.currentWorld.tick(state.currentWorld);
 
     const nextTick = state.currentTick + 1;
@@ -50,7 +49,6 @@ function gameTick(state: GameState): GameState {
 }
 
 function jumpTo(state: GameState, tick: number): GameState {
-    // Assurez-vous que le tick est valide
     const historyIndex = Math.floor(tick / 30);
     const historicalWorld = state.history[historyIndex];
 
@@ -61,7 +59,7 @@ function jumpTo(state: GameState, tick: number): GameState {
         ...state,
         currentTick: tick,
         currentWorld: historicalWorld,
-        history: truncatedHistory // Historique tronqué au point de retour
+        history: truncatedHistory 
     };
 }
 
