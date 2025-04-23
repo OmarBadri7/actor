@@ -703,8 +703,8 @@ function launchGame() {
 
                     ammoString = ammoStringConst;
 
-                    // quand on a perdu ses 3 vies
-                    if (lifeUsed === 3){
+                    // quand on a perdu ses 3 vies ou isFinished vraie
+                    if (lifeUsed === 3 || isFinished){
                         lifeUsed = 0;
                     }
                 }
