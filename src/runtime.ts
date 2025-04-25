@@ -445,7 +445,7 @@ function paramsMoveLevel(world: World): Position{
     }
     else{
         if(OrientationOfMoves === 0){
-            let leftActor = getLeftmostActor(world.enemies);
+            const leftActor = getLeftmostActor(world.enemies);
             if (leftActor!.location.x > Math.floor(spaceshipWidth/2)){
                 return {x: -0.25, y : 0.0500};
             }
@@ -454,7 +454,7 @@ function paramsMoveLevel(world: World): Position{
                 return {x: 0.25, y : 0.0500};
             }
         }
-        let rightActor = getrightmostActor(world.enemies);
+        const rightActor = getrightmostActor(world.enemies);
         if (OrientationOfMoves === 1){
             if (rightActor!.location.x < game_width){
                 return {x: 0.25, y : 0.0500};

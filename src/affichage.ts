@@ -58,7 +58,7 @@ const health = {
     half: "󰹞 󰹞 󰹟 󰹟",
     quarter: "󰹞 󰹟 󰹟 󰹟",
     empty: "󰹟 󰹟 󰹟 󰹟",
-}
+};
 
 
 //************************ GAME VARIABLES *****************************/
@@ -76,7 +76,6 @@ let isSpacePressed = false;
 let reloadCooldownTimer = 0;
 const reloadCooldown = 1000; // 1 seconde entre chaque recharge
 
-let level = 1;
 let hiScore = 0;
 
 let isVictory = false;
