@@ -32,7 +32,6 @@ type GameState = {
 };
 
 function gameTick(state: GameState): GameState {
-    const refresh = 30;
 
     const nextWorld = state.currentWorld.tick(state.currentWorld);
 

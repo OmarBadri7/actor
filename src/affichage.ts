@@ -22,17 +22,22 @@ const border_chars = {
 
 const border_width = 1;
 const status_bar_height = 3;
-const terminal_height = t.terminal.height;
-const terminal_width = t.terminal.width;
+const terminal_width = (Number.isFinite(t.terminal.width)) ? t.terminal.width : 80;
+const terminal_height = (Number.isFinite(t.terminal.height)) ? t.terminal.height : 24;
 const game_width = terminal_width - (border_width * 2);
 const game_height = terminal_height - status_bar_height - (border_width * 2);
 
 //************************ BUFFERS SETUP  ****************************/
-const mainScreen = new t.ScreenBuffer({
-    dst: t.terminal,
-    width: terminal_width,
-    height: terminal_height,
-});
+let mainScreen: t.ScreenBuffer | null = null;
+
+if (process.env.NODE_ENV !== 'test') {
+    mainScreen = new t.ScreenBuffer({
+        dst: t.terminal,
+        width: terminal_width,
+        height: terminal_height,
+    });
+    // pareil pour gameBuffer, statusBuffer...
+}
 
 const gameBuffer = new t.ScreenBuffer({
     width: game_width,
@@ -835,7 +840,9 @@ function update() {
 
 
 
-startMenu();
+if (process.env.NODE_ENV !== 'test') {
+    startMenu();
+}
 
 
 export {

@@ -76,8 +76,8 @@ describe('World Tests', () => {
 
     test('tick should call update and clear mailbox', () => {
 
-        const enemy1 = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
-        const enemy2 = make_actor({ x: 1, y: 1 }, ActorEnum.ENEMY);
+        const enemy1 = make_actor({ x: 30, y: 30 }, ActorEnum.ENEMY);
+        const enemy2 = make_actor({ x: 40, y: 40 }, ActorEnum.ENEMY);
         
         world.enemies[0] = enemy1;
         world.enemies[1] = enemy2;
