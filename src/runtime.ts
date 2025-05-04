@@ -383,7 +383,7 @@ function paramsMoveLevel(world: World): Position{
     if((world.level === 0) || (world.level === 1)){
         return position;
     }
-    else if(world.level == 2){
+    else if(world.level === 2){
         if(OrientationOfMoves === 0){
             const leftActor = getLeftmostActor(world.enemies);
             if (leftActor!.location.x > Math.floor(spaceshipWidth/2)){
@@ -415,7 +415,7 @@ let OrientationOfMovesBoss = 0;
 
 function paramsMoveLevelBoss(world: World): Position{
     if (world.enemies && world.enemies.some(e => e !== null)) {
-    if (OrientationOfMovesBoss == 0){
+    if (OrientationOfMovesBoss === 0){
         if (world.boss!.location.x > Math.floor(bossHeight/2)){
             return {x: -0.3, y: 0};
         }
@@ -435,7 +435,7 @@ function paramsMoveLevelBoss(world: World): Position{
     }
     }
     else{
-        if (OrientationOfMovesBoss == 0){
+        if (OrientationOfMovesBoss === 0){
             if (world.boss!.location.x > Math.floor(bossHeight/2)){
                 return {x: -0.3, y: 0.05};
             }
