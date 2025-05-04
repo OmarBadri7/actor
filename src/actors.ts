@@ -23,6 +23,7 @@ type Actor = {
 enum ActorEnum {
     PLAYER,
     ENEMY,
+    BOSS,
     PROJECTILE,
     EMPTY,
 }
@@ -46,7 +47,9 @@ function makeEmptyActor(): Actor{
 function make_actor(p: Position, type: ActorEnum): Actor {
 
     const mailbox: Message[] = [];
-    const health = (type === ActorEnum.PLAYER) ? 100: 25;   // si joueur alors health === 100 si ennemi alors health === 25
+    const health =
+    type === ActorEnum.BOSS   ? 500 :
+    type === ActorEnum.PLAYER ? 100 : 25;  // si joueur alors health === 100 si ennemi alors health === 25 et si boss alors 500
     const score = 0;
 
     // function send(m: Message) {

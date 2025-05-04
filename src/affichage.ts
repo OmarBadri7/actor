@@ -59,10 +59,10 @@ const refresh = 30;
 const ammoStringConst = "████████"; // sert pour config actor
 const health = {
     full: "󰹞 󰹞 󰹞 󰹞",
-    three_quarter: "󰹞 󰹞 󰹞 󰹟",
-    half: "󰹞 󰹞 󰹟 󰹟",
-    quarter: "󰹞 󰹟 󰹟 󰹟",
-    empty: "󰹟 󰹟 󰹟 󰹟",
+    three_quarter: "󰹞 󰹞 󰹞",
+    half: "󰹞 󰹞",
+    quarter: "󰹞",
+    empty: "none",
 };
 
 
@@ -89,8 +89,8 @@ let isFinished = false;
 let isPaused = false;
 let gameIntervalId: ReturnType<typeof setInterval> | null = null;
 
-const MaxNumLevel = 2;
-
+const MaxNumLevel = 3;
+const bossMaxHealth = 500; 
 
 //************************* VAISSEAU SPATIAL *************************//
 //vaisseau spatial
@@ -119,6 +119,20 @@ const enemyHeight = enemyArt.length;
 const enemyWidth = enemyArt[0].length;
 
 
+//*********************** ENNEMIS ***************************//
+//stocker le skin du boss final
+const bossArt = [
+        "▄▄▄▄▄▄▄▄▄▄▄",       
+     "▄█▀▀▀▀▀▀▀▀▀▀▀▀▀█▄",    
+   "▄█▀▄████████████▄▀█▄",  
+   "█▀▄▀█▄██████████▄█▀▄█", 
+   "█▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█",
+   "▀█▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀█▀▀",
+   "  ▀▀             ▀▀" 
+];
+
+const bossHeight = bossArt.length;
+const bossWidth = bossArt[0].length;
 
 //************************* ETOILES *************************//
 //générer des étoiles en arrière-plan
@@ -246,6 +260,32 @@ function renderGameContent() {
             }
         }
     });
+
+    /* ───── dessiner le boss ───── */
+    if (
+        stateGame.currentWorld.boss &&
+        stateGame.currentWorld.boss.type !== Actors.ActorEnum.EMPTY
+    ) {
+        const startX = stateGame.currentWorld.boss.location.x - Math.floor(bossWidth / 2);
+        const startY = stateGame.currentWorld.boss.location.y;
+
+        for (let row = 0; row < bossHeight; row++) {
+            for (let col = 0; col < bossWidth; col++) {
+                const char = bossArt[row][col];
+                if (char !== ' ') {
+                    gameBuffer.put(
+                        {
+                            x: startX + col,
+                            y: startY + row,
+                            attr: { color: 'magenta' }, // couleur du boss
+                            wrap: false
+                        },
+                        char
+                    );
+                }
+            }
+        }
+    }
 }
 
 function renderStartScreen() {
@@ -258,55 +298,74 @@ function renderStartScreen() {
 }
 
 function renderStatusBar() {
+    const bossMaxHealth = 500;           // même valeur que dans make_actor pour le boss
     statusBuffer.fill({ char: ' ' });
 
-    //left-aligned score
+    /* ----- ligne 0 : score / level / hi‑score ----- */
     statusBuffer.put(
         { x: 0, y: 0 },
         `SCORE: ${score.toString().padStart(6, '0')}`,
     );
 
-    //center-aligned level
     const levelText = `LEVEL: ${stateGame.currentWorld.level}`;
     statusBuffer.put(
         { x: Math.floor((game_width - levelText.length) / 2), y: 0 },
         levelText,
     );
 
-    //right-aligned hi-score
     const hiScoreText = `HI-SCORE: ${hiScore.toString().padStart(6, '0')}`;
     statusBuffer.put(
         { x: game_width - hiScoreText.length, y: 0 },
         hiScoreText,
     );
 
-    //additional status info
+    /* ----- ligne 1 : barre de vie du boss (si présent) ----- */
+    statusBuffer.put({ x: 0, y: 1 }, ' '.repeat(game_width));    // efface la ligne
+
+    if (
+        stateGame.currentWorld.boss &&
+        stateGame.currentWorld.boss.type !== Actors.ActorEnum.EMPTY
+    ) {
+        const hp       = Math.max(stateGame.currentWorld.boss.health, 0);
+        const barLen   = 30;                                     // largeur de la barre graphique
+        const filled   = Math.round((hp / bossMaxHealth) * barLen);
+        const empty    = barLen - filled;
+        const barText  = 'BOSS HP [' +
+                         '█'.repeat(filled) +
+                         ' '.repeat(empty) +
+                         `] ${hp}/${bossMaxHealth}`;
+
+        statusBuffer.put(
+            { x: Math.floor((game_width - barText.length) / 2), y: 1 },
+            barText,
+        );
+    }
+
+    /* ----- ligne 2 : vies / santé / munitions ----- */
     const remainingLivesText = "REMAINING LIVES : 󰋑 󰋑 󰋑 ";
     statusBuffer.put(
         { x: 0, y: 2 },
-        // `LIVES: 󰋑 󰋑 󰋑  AMMO: ████████`,
-        (lifeUsed === 1) ? "REMAINING LIVES : 󰋑 󰋑 " : (lifeUsed === 2) ? "REMAINING LIVES : 󰋑 " : remainingLivesText
+        (lifeUsed === 1) ? "REMAINING LIVES : 󰋑 󰋑 "
+        : (lifeUsed === 2) ? "REMAINING LIVES : 󰋑 "
+        : remainingLivesText
     );
-
-
 
     const healthText = `HEALTH : ${health.full}`;
     statusBuffer.put(
-        {x: 2 + remainingLivesText.length, y: 2},
+        { x: 2 + remainingLivesText.length, y: 2 },
         (health_during_life === 100) ? `HEALTH : ${health.full}` 
-            : (health_during_life === 75) ? `HEALTH : ${health.three_quarter}`
-            : (health_during_life === 50) ? `HEALTH : ${health.half}`
-            : (health_during_life === 25) ? `HEALTH : ${health.quarter}`
-            : `HEALTH : ${health.empty}`
-
+        : (health_during_life === 75) ? `HEALTH : ${health.three_quarter}`
+        : (health_during_life === 50) ? `HEALTH : ${health.half}`
+        : (health_during_life === 25) ? `HEALTH : ${health.quarter}`
+        : `HEALTH : ${health.empty}`
     );
 
     statusBuffer.put(
-        {x: 4 + remainingLivesText.length + healthText.length, y: 2},
+        { x: 4 + remainingLivesText.length + healthText.length, y: 2 },
         `AMMO: ${ammoString}`,
-
     );
 }
+
 
 function render() {
     mainScreen.fill({ char: ' ' });
@@ -454,7 +513,7 @@ function renderGameOver() {
 
     // Afficher message de game over
     const gameOverText = "GAME OVER";
-    const remainingLivesText = (lifeUsed === 1) ? "REMAINING LIVES : 󰋑 󰋑 󰋔 " : (lifeUsed === 2) ? "REMAINING LIVES : 󰋑 󰋔 󰋔 " : "REMAINING LIVES : 󰋔 󰋔 󰋔 ";
+    const remainingLivesText = (lifeUsed === 1) ? "REMAINING LIVES : 󰋑 󰋑 " : (lifeUsed === 2) ? "REMAINING LIVES : 󰋑" : "REMAINING LIVES : 󰋔 󰋔 󰋔 ";
     const scoreText = `SCORE: ${score.toString().padStart(6, '0')}`;
     const restartOrQuitText = "Press ENTER to restart or CTRL + C to quit...";
 
@@ -808,26 +867,27 @@ function update() {
         }
     }
     // Vérification de la victoire
-    else if (stateGame.currentWorld.enemies.filter(enemy => enemy !== null).length === 0) {
-        // enlever tous les projectiles ennemis en cours de mouvement lors de la victoire.
-        // il peut avoir des problèmes s'il reste au joueur un quart de health et qu'un projectile ennemi descend 
-        // (malgré l'écran de victoire). En effet, si la ligne en dessous est enlevée, on obtiendra un gameover 
-        // alors que l'écran de victoire est apparu
-        stateGame.currentWorld.enemiesProj = [];
-        isVictory = true;
-        isFinished = MaxNumLevel === stateGame.currentWorld.level;
-        renderVictory(isFinished);  
-    } 
     else {
-        score = stateGame.currentWorld.player.score;
-        health_during_life = stateGame.currentWorld.player.health;
-
-        render();   
-        gameOverFreeze = false;
-        isVictory = false;
-    }
-
-
+        const noEnemies = stateGame.currentWorld.enemies.filter(e => e !== null).length === 0;
+        const bossDead  =
+            !stateGame.currentWorld.boss ||                      // pas de boss dans ce niveau
+            stateGame.currentWorld.boss.type === Actors.ActorEnum.EMPTY;
+    
+        if (noEnemies && bossDead) {
+            // enlever tous les projectiles ennemis en cours de mouvement lors de la victoire
+            stateGame.currentWorld.enemiesProj = [];
+            isVictory  = true;
+            isFinished = MaxNumLevel === stateGame.currentWorld.level;
+            renderVictory(isFinished);
+        } else {
+            score              = stateGame.currentWorld.player.score;
+            health_during_life = stateGame.currentWorld.player.health;
+    
+            render();
+            gameOverFreeze = false;
+            isVictory      = false;
+        }
+    }    
 }
 
 
@@ -846,6 +906,8 @@ if (process.env.NODE_ENV !== 'test') {
 
 
 export {
+    bossHeight,
+    border_width,
     spaceshipWidth,
     spaceshipHeight,
     spaceshipX,

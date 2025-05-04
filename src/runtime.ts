@@ -1,13 +1,14 @@
-import { Actor, ActorEnum, make_actor } from "#src/actors.js";
+import { Actor, ActorEnum, make_actor, makeEmptyActor } from "#src/actors.js";
 import { Position, position_add } from "#src/position";
 import { Message } from "#src/message.js";
-import { spaceshipX, spaceshipY, game_width, spaceshipWidth, spaceshipHeight, enemyWidth, enemyHeight, MaxNumLevel, refresh} from "#src/affichage.js";
+import {bossHeight, border_width, spaceshipX, spaceshipY, game_width, spaceshipWidth, spaceshipHeight, enemyWidth, enemyHeight, MaxNumLevel, refresh} from "#src/affichage.js";
 
 
 type World = {
     level: number;
     player: Actor | null;
     enemies: (Actor | null)[];
+    boss: Actor | null;
     // projectiles : Actor[];
     playerProj : Actor[];
     enemiesProj : Actor[];
@@ -80,324 +81,250 @@ function checkBoxCollision(
 
 function createWorld(world_level: number): World {
     const level = world_level;
+
     const enemies: (Actor | null)[] = [];
-    const projectiles: Actor[] = [];
     const player: Actor = make_actor({ x: 0, y: 0 }, ActorEnum.PLAYER);
+    const boss: Actor | null = makeEmptyActor();     
+
     const playerProj: Actor[] = [];
     const enemiesProj: Actor[] = [];
     const pendingActors: Actor[] = [];
     const pendingPlayerProj: Actor[] = [];
     const pendingEnemiesProj: Actor[] = [];
 
+    const addShootRandomly = (actor: Actor, p = 0.005): Actor => {
+        if (Math.random() < p) {
+            const shootMsg: Message = { key: "shoot", params: [] };
+            return { ...actor, mailbox: [...actor.mailbox, shootMsg] };
+        }
+        return actor;
+    };
 
     return {
-        level: level,
-        player: player,
-        enemies: enemies,
-        // projectiles: projectiles,
-        pendingActors: pendingActors,
-        playerProj: playerProj,
-        enemiesProj: enemiesProj,
-        pendingPlayerProj: pendingPlayerProj,
-        pendingEnemiesProj: pendingEnemiesProj,
+        level,
+        player,
+        enemies,
+        boss,
 
-        // addActor: (world: World, actor: Actor): World => {
-        //     if (actor.type === ActorEnum.ENEMY) {
-        //         return {
-        //             ...world,
-        //             enemies: [...world.enemies, actor]
-        //         };
-        //     } else if (actor.type === ActorEnum.PROJECTILE) {
-        //         return {
-        //             ...world,
-        //             projectiles: [...world.projectiles, actor]
-        //         };
-        //     }
-        //     return world; // Si l'acteur n'est ni un ennemi ni un projectile, ne rien faire
-        // },
+        playerProj,
+        enemiesProj,
+        pendingActors,
+        pendingPlayerProj,
+        pendingEnemiesProj,
 
-        removeActor: (world: World, actor: Actor): World => {
-            return {
-                ...world,
-                enemies: world.enemies.filter((el) => el !== actor),
-                // projectiles: world.projectiles.filter((el) => el !== actor),
-                playerProj: world.playerProj.filter((el) => el !== actor),
-                enemiesProj: world.enemiesProj.filter((el) => el !== actor)
-            };
-        },
+        removeActor: (world, actor) => ({
+            ...world,
+            boss: actor === world.boss ? null : world.boss,
+            enemies: world.enemies.filter(e => e !== actor),
+            playerProj: world.playerProj.filter(p => p !== actor),
+            enemiesProj: world.enemiesProj.filter(p => p !== actor)
+        }),
 
-        sendMessageToParticular: (world: World, target: Actor | null, message: Message): World => {
-            // Si la cible est null, on ne fait rien
-            if (target === null) {
-                return world;
-            }
+        sendMessageToParticular: (world, target, message) => {
+            if (!target) return world;
 
-            const updatedEnemies = world.enemies.map(actor =>
-                actor !== null && actor === target
-                    ? { ...actor, mailbox: [...actor.mailbox, message] }
-                    : actor
-            );
-            
-            // const updatedProjectiles = world.projectiles.map(actor =>
-            //     actor === target
-            //         ? { ...actor, mailbox: [...actor.mailbox, message] }
-            //         : actor
-            // );
-
-            const updatedPlayerProj = world.playerProj.map(actor =>
-                actor === target
-                    ? { ...actor, mailbox: [...actor.mailbox, message] }
-                    : actor
+            const updEnemies = world.enemies.map(e =>
+                e && e === target ? { ...e, mailbox: [...e.mailbox, message] } : e
             );
 
-            const updatedEnemiesProj = world.enemiesProj.map(actor =>
-                actor === target
-                    ? { ...actor, mailbox: [...actor.mailbox, message] }
-                    : actor
+            const updPlayerProj = world.playerProj.map(p =>
+                p === target ? { ...p, mailbox: [...p.mailbox, message] } : p
+            );
+            const updEnemiesProj = world.enemiesProj.map(p =>
+                p === target ? { ...p, mailbox: [...p.mailbox, message] } : p
             );
 
-            if (world.player === null) {
-                return {
-                    ...world,
-                    enemies: updatedEnemies,
-                    // projectiles: updatedProjectiles,
-                    playerProj: updatedPlayerProj,
-                    enemiesProj: updatedEnemiesProj,
-                };
-            }
-            
+            const updBoss =
+                target === world.boss && world.boss
+                    ? { ...world.boss, mailbox: [...world.boss.mailbox, message] }
+                    : world.boss;
+
             return {
                 ...world,
                 player: target === world.player
-                    ? { ...world.player, mailbox: [...world.player.mailbox, message] }
+                    ? { ...world.player!, mailbox: [...world.player!.mailbox, message] }
                     : world.player,
-                enemies: updatedEnemies,
-                // projectiles: updatedProjectiles,
-                playerProj: updatedPlayerProj,
-                enemiesProj: updatedEnemiesProj,
-            };
-        },
-        sendMessageToAll: (world: World, message: Message): World => {
-            return {
-                ...world,
-                player: { ...world.player!, mailbox: [...(world.player?.mailbox ?? []), message] },
-                enemies: world.enemies.map(enemy =>
-                                            enemy !== null 
-                                            ? { ...enemy, mailbox: [...enemy.mailbox, message] } 
-                                            : null
-                                          ),
-                // projectiles: world.projectiles.map(projectile =>
-                //                                     ({ ...projectile, mailbox: [...projectile.mailbox, message] })
-                //                                   ),
-                playerProj: world.playerProj.map(projectile =>
-                                                    ({ ...projectile, mailbox: [...projectile.mailbox, message] })
-                                                  ),
-                enemiesProj: world.enemiesProj.map(projectile =>
-                                                    ({ ...projectile, mailbox: [...projectile.mailbox, message] })
-                                                  )
+                enemies: updEnemies,
+                playerProj: updPlayerProj,
+                enemiesProj: updEnemiesProj,
+                boss: updBoss
             };
         },
 
-        detectCollision: (world: World): World => {
-            const newWorld: World = {...world};
+        sendMessageToAll: (world, message) => ({
+            ...world,
+            player: { ...world.player!, mailbox: [...(world.player?.mailbox ?? []), message] },
+            enemies: world.enemies.map(e => e ? { ...e, mailbox: [...e.mailbox, message] } : null),
+            boss: world.boss && world.boss.type !== ActorEnum.EMPTY
+                ? { ...world.boss, mailbox: [...world.boss.mailbox, message] }
+                : world.boss,
+            playerProj: world.playerProj.map(p => ({ ...p, mailbox: [...p.mailbox, message] })),
+            enemiesProj: world.enemiesProj.map(p => ({ ...p, mailbox: [...p.mailbox, message] }))
+        }),
 
-            // Si le joueur est null, on saute les vérifications de collision
-            if (newWorld.player === null) {
-                return newWorld;
-            }
+        detectCollision: (world) => {
+            const newWorld = { ...world };
+            if (!newWorld.player) return newWorld;
 
-            // Récupérer tous les acteurs (sans null)
-            const player = { ...newWorld.player }; // On sait maintenant que player n'est pas null
-            const enemies = newWorld.enemies.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
-            // const projectiles = newWorld.projectiles.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
-            const playerProjectiles = newWorld.playerProj.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
-            const enemiesProjectiles = newWorld.enemiesProj.filter((actor): actor is Actor => actor !== null).map(actor => ({ ...actor }));
+            const player = { ...newWorld.player };
+            const stdEnemies = newWorld.enemies.filter((a): a is Actor => a !== null);
+            const allEnemies = [
+                ...stdEnemies,
+                ...(newWorld.boss && newWorld.boss.type !== ActorEnum.EMPTY ? [newWorld.boss] : [])
+            ];
 
-            // Définir les dimensions des hitbox
-            const hitboxes = {
-                [ActorEnum.PLAYER]: { width: spaceshipWidth, height: spaceshipHeight },
-                [ActorEnum.ENEMY]: { width: enemyWidth, height: enemyHeight },
-                [ActorEnum.PROJECTILE]: { width: 1, height: 1 }
+            const playerProjectiles = [...newWorld.playerProj];
+            const enemiesProjectiles = [...newWorld.enemiesProj];
+
+            const hitboxes: Record<ActorEnum, { w: number; h: number }> = {
+                [ActorEnum.PLAYER]:     { w: spaceshipWidth, h: spaceshipHeight },
+                [ActorEnum.ENEMY]:      { w: enemyWidth,    h: enemyHeight     },
+                [ActorEnum.BOSS]:       { w: enemyWidth,    h: enemyHeight     },
+                [ActorEnum.PROJECTILE]: { w: 1,             h: 1               },
+                [ActorEnum.EMPTY]:      { w: 0,             h: 0               }
             };
 
-            // Vérifier les collisions entre Playerprojectiles et ennemis
-            playerProjectiles.forEach(projectile => {
-                enemies.forEach(enemy => {
-                    if (checkBoxCollision(
-                        projectile.location.x, projectile.location.y, 
-                    hitboxes[ActorEnum.PROJECTILE].width, hitboxes[ActorEnum.PROJECTILE].height,
-                    enemy.location.x - Math.floor(hitboxes[ActorEnum.ENEMY].width / 2), enemy.location.y,
-                    hitboxes[ActorEnum.ENEMY].width, hitboxes[ActorEnum.ENEMY].height
-                    )) {
-                        const collisionMessage: Message = { key: "collide", params: [] };
-                        projectile.mailbox.push(collisionMessage);
-                        enemy.mailbox.push(collisionMessage);
-                        player.score += 1;
-                    }
-                });
-            });
-
-            // Vérifier les collisions entre Enemiesprojectiles et player
-            enemiesProjectiles.forEach(projectile => {
+            /* projectiles joueur → ennemis/boss */
+            playerProjectiles.forEach(prj => allEnemies.forEach(enemy => {
                 if (checkBoxCollision(
-                    projectile.location.x, projectile.location.y, 
-                hitboxes[ActorEnum.PROJECTILE].width, hitboxes[ActorEnum.PROJECTILE].height,
-                player.location.x, player.location.y,
-                hitboxes[ActorEnum.PLAYER].width + 1, hitboxes[ActorEnum.PLAYER].height
-                )) {
-                    const collisionMessage: Message = { key: "collide", params: [] };
-                    projectile.mailbox.push(collisionMessage);
-                    player.mailbox.push(collisionMessage);
-                    // player.score += 1;
-                };
+                        prj.location.x, prj.location.y, 1, 1,
+                        enemy.location.x - Math.floor(hitboxes[enemy.type].w / 2), enemy.location.y,
+                        hitboxes[enemy.type].w, hitboxes[enemy.type].h)) {
+                    const collisionMsg: Message = { key: "collide", params: [] };
+                    prj.mailbox.push(collisionMsg); enemy.mailbox.push(collisionMsg);
+                    player.score += 1;
+                }
+            }));
+
+            /* projectiles ennemis/boss → joueur */
+            enemiesProjectiles.forEach(prj => {
+                if (checkBoxCollision(
+                        prj.location.x, prj.location.y, 1, 1,
+                        player.location.x, player.location.y,
+                        hitboxes[ActorEnum.PLAYER].w + 1, hitboxes[ActorEnum.PLAYER].h)) {
+                    const collisionMsg: Message = { key: "collide", params: [] };
+                    prj.mailbox.push(collisionMsg); player.mailbox.push(collisionMsg);
+                }
             });
 
+            /* collisions directes joueur ↔ ennemis/boss */
             let playerHit = false;
-            // Vérifier les collisions entre joueur et ennemis
-            enemies.forEach(enemy => {
+            allEnemies.forEach(enemy => {
                 if (checkBoxCollision(
-                    player.location.x - Math.floor(hitboxes[ActorEnum.PLAYER].width / 2), player.location.y,
-                hitboxes[ActorEnum.PLAYER].width, hitboxes[ActorEnum.PLAYER].height,
-                enemy.location.x - Math.floor(hitboxes[ActorEnum.ENEMY].width / 2), enemy.location.y,
-                hitboxes[ActorEnum.ENEMY].width, hitboxes[ActorEnum.ENEMY].height
-                )) {
-                    const collisionMessage: Message = { key: "collide", params: [] };
-                    player.mailbox.push(collisionMessage);
-                    enemy.mailbox.push(collisionMessage);
+                        player.location.x - Math.floor(hitboxes[ActorEnum.PLAYER].w / 2), player.location.y,
+                        hitboxes[ActorEnum.PLAYER].w, hitboxes[ActorEnum.PLAYER].h,
+                        enemy.location.x - Math.floor(hitboxes[enemy.type].w / 2), enemy.location.y,
+                        hitboxes[enemy.type].w, hitboxes[enemy.type].h)) {
+                    const collisionMsg: Message = { key: "collide", params: [] };
+                    player.mailbox.push(collisionMsg); enemy.mailbox.push(collisionMsg);
                     playerHit = true;
                 }
             });
 
-            if (playerHit){
-                newWorld.player = null;
-            }
-            else{
-                newWorld.player = player;
-            }
             return {
-                ...world,
-                player: newWorld.player,
-                enemies: enemies,
-                // projectiles: projectiles,
+                ...newWorld,
+                player: playerHit ? null : player,
+                boss: newWorld.boss,
+                enemies: stdEnemies,
                 playerProj: playerProjectiles,
-                enemiesProj: enemiesProjectiles,
+                enemiesProj: enemiesProjectiles
             };
         },
 
+        updateActor: (world, actor) => actor.update(actor),
 
-        updateActor: (world: World, actor: Actor): { updatedActor: Actor | null, newActors: Actor[] } => {
-            return actor.update(actor);
-        },
+        
+        tick: (world) => {
+            const tickMsg: Message = { key: "tick", params: [] };
 
-        tick: (world: World): World => {
-            const tickMessage: Message = { key: "tick", params: [] };
+            /* 1) intégrer pending du tick précédent */
+            const newEnemyPend = world.pendingActors.filter(a => a.type === ActorEnum.ENEMY);
+            const newPPend    = world.pendingPlayerProj.filter(a => a.type === ActorEnum.PROJECTILE);
+            const newEPend    = world.pendingEnemiesProj.filter(a => a.type === ActorEnum.PROJECTILE);
 
-            // 1) D’abord on intègre les pendingActors de l’ancien tick aux listes appropriées :
-            const newEnemiesFromPending = world.pendingActors.filter(a => a.type === ActorEnum.ENEMY);
-            const newPlayerProjectilesFromPending = world.pendingPlayerProj.filter(a => a.type === ActorEnum.PROJECTILE);
-            const newEnemiesProjectilesFromPending = world.pendingEnemiesProj.filter(a => a.type === ActorEnum.PROJECTILE);
-            const allEnemies = [...world.enemies.filter(e => e !== null), ...newEnemiesFromPending];
-            const allPlayerProjectiles = [...world.playerProj, ...newPlayerProjectilesFromPending];
-            const allEnemiesProjectiles = [...world.enemiesProj, ...newEnemiesProjectilesFromPending];
+            const allEnemies = [...world.enemies.filter(e => e), ...newEnemyPend] as Actor[];
+            const allPProj   = [...world.playerProj, ...newPPend];
+            const allEProj   = [...world.enemiesProj, ...newEPend];
 
+            /* 2) PLAYER */
+            const updPlayer = world.player
+                ? world.player.update({ ...world.player, mailbox: [...world.player.mailbox, tickMsg] })
+                : { updatedActor: null, newActors: [] };
 
-            // // 2) Ensuite on vide pendingActors car on les a déplacés
-            // const pendingActorsCleared: Actor[] = [];
+            /* 3) ENEMIS */
+            const updEnemies = allEnemies.map(e => {
+                const moved = {
+                    ...e,
+                    mailbox: [...e.mailbox, { key: "move", params: [paramsMoveLevel(world)] } as Message]
+                };
 
-            // ************************************** UPDATE TOUS LES ACTEURS ******************************************
-            // 3) Puis on applique l’update() sur tous les acteurs avec le message tick (et eventuels moves)
-            const updatedPlayerData = world.player
-                ? world.player.update({
-                    ...world.player,
-                    mailbox: [...(world.player.mailbox ?? []), tickMessage]
-                })
-                    : { updatedActor: null, newActors: [] };
+                // Les ennemis ne tirent qu’à partir du niveau 1
+                const ready = world.level >= 1 ? addShootRandomly(moved) : moved;
 
-            const updatedEnemiesData = allEnemies.map(enemy => {
-                if (!enemy) return null;
-
-                // On commence avec les messages de base
-                const mailbox : Message[] = [
-                    ...enemy.mailbox,
-                    { key: "move", params: [paramsMoveLevel(world)] },
-                ];
-            
-                // On ajoute aléatoirement le message "shoot"
-                if(world.level >= 1) {
-                    const shouldShoot = Math.random() < 0.005; // Par exemple, 1% de chance de tirer
-                    if (shouldShoot) {
-                        mailbox.push({ key: "shoot", params: [] });
-                    }
-                }
-                return enemy.update({
-                    ...enemy,
-                    mailbox : [...mailbox, tickMessage],
-                });
+                return ready.update({ ...ready, mailbox: [...ready.mailbox, tickMsg] });
             });
-                // enemy!.update({
-                //     ...enemy!,
-                //     mailbox: [...enemy!.mailbox, {key: "move", params : [paramsMoveLevel(world_level)]}, tickMessage]
-                // }));
 
-            const updatedPlayerProjectilesData = allPlayerProjectiles.map(proj =>
-                proj.update({
-                    ...proj,
-                    mailbox: [...proj.mailbox, { key: "move", params: [{ x: 0, y: -1 }] }, tickMessage]
-                }));
+            /* 4) BOSS */
+            const updBoss = world.boss && world.boss.type !== ActorEnum.EMPTY
+                ? (() => {
+                      const moved = {
+                          ...world.boss,
+                          mailbox: [...world.boss.mailbox,
+                              { key: "move", params: [paramsMoveLevelBoss(world)] } as Message]
+                      };
+                      const ready = addShootRandomly(moved, 0.01);
+                      return ready.update({ ...ready, mailbox: [...ready.mailbox, tickMsg] });
+                  })()
+                : { updatedActor: null, newActors: [] };
 
-            const updatedEnemiesProjectilesData = allEnemiesProjectiles.map(proj =>
-                proj.update({
-                    ...proj,
-                    mailbox: [...proj.mailbox, { key: "move", params: [{ x: 0, y: 0.2 }] }, tickMessage]
-                }));
-            // 4) On collecte les acteurs mis à jour (filtrés null)
-            const updatedPlayer = updatedPlayerData.updatedActor;
-            const updatedEnemies = updatedEnemiesData.map(e => e!.updatedActor).filter(Boolean) as Actor[];
-            const updatedPlayerProjectiles = updatedPlayerProjectilesData.map(p => p.updatedActor).filter(Boolean) as Actor[];
-            const updatedEnemiesProjectiles = updatedEnemiesProjectilesData.map(p => p.updatedActor).filter(Boolean) as Actor[];
+            /* 5) PROJECTILES */
+            const updPProj = allPProj.map(p =>
+                p.update({
+                    ...p,
+                    mailbox: [...p.mailbox,
+                        { key: "move", params: [{ x: 0, y: -1 }] } as Message,
+                        tickMsg]
+                })
+            );
+            const updEProj = allEProj.map(p =>
+                p.update({
+                    ...p,
+                    mailbox: [...p.mailbox,
+                        { key: "move", params: [{ x: 0, y: 0.2 }] } as Message,
+                        tickMsg]
+                })
+            );
 
-            // 5) Et on récupère les nouveaux acteurs créés lors de cet update
-            // console.log(updatedPlayerData.newActors);
-
-            // Récupérer les nouveaux acteurs créés par l'update()
-            const newPendingPlayerProj = [
-                ...updatedPlayerData.newActors,
-                ...updatedPlayerProjectilesData.flatMap(p => p.newActors)
+            /* 6) pending pour le tick suivant */
+            const newPendPProj = [
+                ...updPlayer.newActors,
+                ...updPProj.flatMap(p => p.newActors)
+            ];
+            const newPendEProj = [
+                ...updBoss.newActors,
+                ...updEnemies.flatMap(e => e.newActors),
+                ...updEProj.flatMap(p => p.newActors)
             ];
 
-            const newPendingEnemiesProj = [
-                ...updatedEnemiesData.flatMap(e => e!.newActors),
-                ...updatedEnemiesProjectilesData.flatMap(p => p.newActors)
-            ];
-            // 6) On return un world avec :
-            // - nouveaux états des joueurs, ennemis, projectiles
-            // - pendingActors remis à ceux créés pendant ce tick (donc spawnera le tick suivant)
-
-            const tickedWorld : World = {
+            /* 7) world mis à jour + collisions */
+            const ticked: World = {
                 ...world,
-                player: updatedPlayer,
-                enemies: updatedEnemies,
-                // projectiles: updatedProjectiles,
-                playerProj: updatedPlayerProjectiles,
-                enemiesProj: updatedEnemiesProjectiles,
-                pendingPlayerProj: newPendingPlayerProj,
-                pendingEnemiesProj: newPendingEnemiesProj,
-                // pendingActors: newPendingActors,
-            }; 
-            
-            return world.detectCollision(tickedWorld);
-
+                player: updPlayer.updatedActor,
+                boss: updBoss.updatedActor,
+                enemies: updEnemies.map(e => e.updatedActor).filter(Boolean) as Actor[],
+                playerProj: updPProj.map(p => p.updatedActor).filter(Boolean) as Actor[],
+                enemiesProj: updEProj.map(p => p.updatedActor).filter(Boolean) as Actor[],
+                pendingPlayerProj: newPendPProj,
+                pendingEnemiesProj: newPendEProj
+            };
+            return ticked.detectCollision(ticked);
         },
 
-        GoToNextLevel: (World: World, level: number): World => {
-            if(World.level === MaxNumLevel){
-                return generate_level(0);
-            }
-            return generate_level(World.level + 1);
-        }
-
+        GoToNextLevel: (w, lvl) =>
+            (w.level === MaxNumLevel ? generate_level(0) : generate_level(lvl + 1))
     };
 }
+
 
 function generate_level(level: number): World {
     // let complet_world = createWorld(0);
@@ -405,11 +332,25 @@ function generate_level(level: number): World {
         const world = createWorld(level);
         world.player = make_actor({ x: spaceshipX , y: spaceshipY}, ActorEnum.PLAYER);
         const enemyStartX = Math.floor(game_width / 2) - 45; // Center point minus half the total width of enemies
+        if (level < 3){
         for (let i = 0; i < 6; ++i) {
             world.enemies.push(make_actor({ x: enemyStartX + 16*i, y: 0 }, ActorEnum.ENEMY));
         }
         for (let j = 0; j < 6; ++j) { 
             world.enemies.push(make_actor({ x: enemyStartX + 16*j, y: 5 }, ActorEnum.ENEMY));
+        }
+        }
+        else {
+            world.boss = make_actor({ x: spaceshipX, y: Math.floor(bossHeight/2) + 2},ActorEnum.BOSS);
+            for (let i = 0; i < 6; ++i) {
+                world.enemies.push(make_actor({ x: enemyStartX + 16*i, y: bossHeight + 8 }, ActorEnum.ENEMY));
+            }
+            for (let j = 0; j < 6; ++j) { 
+                world.enemies.push(make_actor({ x: enemyStartX + 16*j, y: bossHeight + 12 }, ActorEnum.ENEMY));
+            }
+            for (let j = 0; j < 6; ++j) { 
+                world.enemies.push(make_actor({ x: enemyStartX + 16*j, y: bossHeight + 16}, ActorEnum.ENEMY));
+            }
         }
         return world;
     // }
@@ -442,7 +383,7 @@ function paramsMoveLevel(world: World): Position{
     if((world.level === 0) || (world.level === 1)){
         return position;
     }
-    else{
+    else if(world.level == 2){
         if(OrientationOfMoves === 0){
             const leftActor = getLeftmostActor(world.enemies);
             if (leftActor!.location.x > Math.floor(spaceshipWidth/2)){
@@ -464,10 +405,56 @@ function paramsMoveLevel(world: World): Position{
             }
         }
     }
+    else{
+        return {x: 0, y: 0};
+    }
     return position;
 }
 
+let OrientationOfMovesBoss = 0;
 
+function paramsMoveLevelBoss(world: World): Position{
+    if (world.enemies && world.enemies.some(e => e !== null)) {
+    if (OrientationOfMovesBoss == 0){
+        if (world.boss!.location.x > Math.floor(bossHeight/2)){
+            return {x: -0.3, y: 0};
+        }
+        else {
+            OrientationOfMovesBoss = 1;
+            return {x: 0.3, y: 0};
+        }
+    }
+    else{
+        if (world.boss!.location.x < game_width){
+            return {x: 0.3, y: 0};
+        }
+        else {
+            OrientationOfMovesBoss = 0;
+            return {x: -0.3, y: 0};
+        }
+    }
+    }
+    else{
+        if (OrientationOfMovesBoss == 0){
+            if (world.boss!.location.x > Math.floor(bossHeight/2)){
+                return {x: -0.3, y: 0.05};
+            }
+            else {
+                OrientationOfMovesBoss = 1;
+                return {x: 0.3, y: 0.05};
+            }
+        }
+        else{
+            if (world.boss!.location.x < game_width){
+                return {x: 0.3, y: 0.05};
+            }
+            else {
+                OrientationOfMovesBoss = 0;
+                return {x: -0.3, y: 0.05};
+            }
+        }
+    }
+}
 
 export {
     World,
