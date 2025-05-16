@@ -1,0 +1,416 @@
+\documentclass{article}
+\usepackage{graphicx} 
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{enumitem}
+\setlist[enumerate]{label=\arabic*.}
+\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[colorlinks]{hyperref}
+\usepackage{setspace}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{listings}
+\hypersetup{linkcolor = black}
+
+\setstretch{1.5}
+
+\pagestyle{fancy}
+\fancyhf{} 
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot[C]{\thepage}
+\fancyhead[C]{}
+\fancyfoot[R]{2024/2025} 
+\fancyfoot[L]{Projet de programmation}
+
+% \hypersetup{							
+%     pdfauthor = {},
+%     pdftitle = {Projet de programmation},
+%     pdfsubject = {Rapport de Projet},
+% }
+
+\graphicspath{{img/}}
+
+\begin{document}
+    \newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+    
+    \begin{titlepage}
+    \begin{center}
+    % Upper part of the page. The '~' is needed because only works if a paragraph has started.
+    \includegraphics[width=0.35\textwidth]{img/logo}~\\[1cm]
+
+    \textsc{\Large }\\[0.5cm]
+
+    % Title
+    \HRule \\[0.4cm]
+
+    {\huge \bfseries Projet de programmation\\
+    Acting Shooting Star \\[0.4cm] }
+
+    \HRule \\[1.5cm]
+
+    % Author
+    {\large \textbf{Auteurs:}}\\[0.2cm]
+    \begin{minipage}{0.4\textwidth}
+    \begin{flushleft}
+    \begin{tabular}{ll}
+        - & \textbf{Noah Forest} \\
+        - & \textbf{Omar Badri} \\
+        - & \textbf{Alexandre de Gendre} \\
+        - & \textbf{Numa Guiot} \\
+        
+    \end{tabular}
+    \end{flushleft}
+    \end{minipage}
+    
+    \vspace{2cm}
+
+    {\large \textbf{Professeur encadrant:}}\\[0.2cm]
+    \begin{minipage}{0.4\textwidth}
+    \begin{flushleft}
+    \begin{tabular}{ll}
+        - & \textbf{Asia Auville} \\
+        
+    \end{tabular}
+    \end{flushleft}
+    \end{minipage}
+    \vfill
+
+    % Bottom of the page
+    {\large \today}
+
+    \end{center}
+    \end{titlepage}
+
+  
+  \tableofcontents
+
+  \newpage
+\section{Introduction}
+Ce projet vise l’implémentation d'un jeu similaire à \href{https://en.wikipedia.org/wiki/Space_Invaders}{\texttt{Space Invaders}} en langage Typescript et la mise en place de différentes règles et caractéristiques lors d’une partie.  Le projet adopte une architecture basée sur le modèle acteur (cf \href{https://en.wikipedia.org/wiki/Actor_model}{Actor model}). Ce paradigme, issu du domaine de la programmation concurrente, repose sur des entités autonomes appelées acteurs qui communiquent exclusivement par échange de messages asynchrones.
+\subsection{Déroulement du projet et choix du jeu}
+Ce projet s'est déroulé sur 2 mois par groupe de 4. Le choix du jeu nous était laissé libre, à condition que nous respections une implémentation basée sur le modèle acteur. Nous avons donc choisi de nous inspirer du jeu \texttt{Space Invaders}, qui est un jeu célèbre utilisant le même paradigme de programmation que ce qui nous était imposé, et qui était un type de jeu pratique pour pouvoir créer différents acteurs et différents niveaux.
+
+\subsection{Règles et déroulement du jeu}
+Les règles de notre jeu sont simples :  
+
+\begin{itemize}
+
+\item Le joueur incarne un vaisseau qui doit éliminer les ennemis avant d’être détruit ou avant que ceux-ci n’atteignent le bas de l’écran.
+
+\item Le joueur peut se déplacer sur une ligne horizontale tout en bas de l'écran et peut tirer des lasers tant que son stock de munitions le lui permet (celles-ci se rechargent rapidement avec le temps).
+
+\item Le joueur dispose de trois vies au total pour l’ensemble des niveaux. Il perd une vie si les ennemis atteignent la ligne sur laquelle il peut se déplacer, ou s’il encaisse quatre tirs ennemis.
+
+\item Pour remporter la partie, le joueur doit terminer tous les niveaux, c’est-à-dire éliminer tous les ennemis tout en conservant au moins une vie.
+
+\end{itemize}
+
+\section{Implémentation des acteurs}
+
+
+Le type \texttt{Actor}, illustré dans la figure~\ref{fig:typeActor}, ainsi que ses fonctions associées, jouent un rôle central dans ce projet. En effet, toutes les entités, qu'il s'agisse du joueur, des ennemis ou des projectiles, sont implémentées sous la forme de ce type.
+
+
+
+
+
+L'implémentation de ces fonctions repose sur un mécanisme d'encapsulation autour de la fonction centrale \texttt{makeActor}. Celle-ci initialise les attributs du type \texttt{Actor} tout en englobant les fonctions secondaires. Cette organisation est illustrée par le diagramme de la figure \ref{fig:makeActorDiagram}, où les fonctions sont représentées en rouge et les fonctions fléchées en violet.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{typeActor.drawio.png}
+        \caption{Attributs du type \texttt{Actor}}
+        \label{fig:typeActor}
+    \end{minipage}\hspace{0.05\textwidth} % Espace entre les images
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{makeActorFunctionsOnly.png}
+        \caption{Représentation de la fonction \texttt{makeActor}}
+        \label{fig:makeActorDiagram}
+    \end{minipage}
+\end{figure}
+
+
+
+
+Les fonctions encapsulées dans \texttt{makeActor} sont en réalité des attributs du type \texttt{Actor}. Parmi elles, on trouve la fonction \texttt{send}, qui met à jour la \texttt{mailbox} du joueur, ainsi que la fonction récursive \texttt{update}, chargée de mettre à jour l'acteur ou d'en créer de nouveaux de manière pure.  
+
+
+
+
+D'autres fonctions sont définies au sein de \texttt{makeActor} sous forme de fonctions fléchées, qui correspondent aux valeurs du dictionnaire \texttt{actions} dans le type \texttt{Actor}. Ces fonctions sont appelées par les clés de \texttt{actions} et permettent d'appliquer une action à l'acteur. Parmi les actions disponibles, on trouve \texttt{move}, \texttt{collide}, \texttt{tick}, \texttt{shoot} et \texttt{spawn}.  
+
+
+
+
+\noindent Nous avons fait le choix d'encapsuler les fonctions au sein de la fonction principale \texttt{makeActor} afin de garantir une organisation claire, une meilleure modularité et une meilleure gestion de l'état des acteurs dans notre projet.
+
+
+
+
+\noindent En encapsulant les fonctions directement dans \texttt{makeActor}, nous créons une structure fermée où chaque acteur est doté de ses propres méthodes, regroupées de manière cohérente.
+
+
+
+
+
+Pour revenir sur la fonction \texttt{update}, cette fonction est bien pure, car cette dernière, en plus d'être récursive, limitant donc les effets de bords, appelle une fonction pure \texttt{actor.actions[m.key]} qui retourne une nouvelle instance modifiée de l'acteur. Comme le processus est récursif, chaque étape utilise l'acteur mis à jour, sans altérer les versions précédentes, ce qui va être utile lorsque nous allons implémenter le retour en arrière dans la partie \ref{sec:retour_en_arriere}. À la fin, nous obtenons un acteur final, avec la boîte aux lettres vidée.
+
+\noindent Cependant, cette fonction permet aussi de créer de nouveaux acteurs lorsque le message \texttt{spawn} est traité, respectant aussi le style de programmation pure.
+
+
+
+
+
+
+\section{Gestion des acteurs par le Runtime}
+Nous avons conçu un runtime qui gère la coordination et la synchronisation de l'ensemble des acteurs présents dans le jeu. Il joue un rôle fondamental dans l’architecture fonctionnelle de ce projet, c'est le chef d'orchestre.
+
+Pour ceci, nous avons créé une structure \texttt{World}, visible à la figure \ref{fig:typeworld}, contenant toutes les informations de la partie, à savoir les différents types de joueurs ainsi que les fonctions de manipulation, qu'on pourra par la suite appeler pour chaque joueur. Cette approche garantit une mise à jour transactionnelle et sans effet de bord, conformément aux principes de la programmation fonctionnelle, dans laquelle les données sont immuables et chaque transformation génère un nouvel état.
+
+
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{typeWorld.png}
+    \caption{Type World}
+    \label{fig:typeworld}
+\end{figure}
+
+\subsection{Coordination des mises à jour}
+
+Le jeu est décomposé en intervalles de temps qu'on appelle des \texttt{ticks}. En effet, à chaque tick, le runtime effectue une série d'opérations cruciales qui modifient l'état des joueurs concernés. Cette manipulation est faite par le biais des messages transmis à la mailbox du joueur, et qui seront traités au tick suivant.
+
+Le traitement des messages est réalisé lors de l'appel de la fonction \texttt{update}, qui vide la mailbox en exécutant les actions correspondant aux messages traités. \\
+
+Au début de chaque tick, le runtime envoie le message \texttt{tickMsg} qui permet de déclencher les actions automatiques comme le déplacement des ennemis, le lancement aléatoire des projectiles ou la vérification du niveau de santé pour déterminer si un acteur disparaît. Les actions souhaitées par l'utilisateur sont déclenchées par des messages provenant de la partie \texttt{affichage} qui interagit avec ce dernier sur le terminal. Celles-ci peuvent être des actions de déplacement, du joueur en particulier, ou de tir de projectile, qui fait appel à l'action \texttt{spawn} qui permet à l'acteur de créer un nouvel acteur. Cette création un peu subtile sera détaillée dans les parties qui suivent.
+
+
+
+
+
+
+
+
+\subsection{Détection de collision, ajout et suppression d'acteur}
+
+Nous avons implémenté la méthode \texttt{detectCollision} chargée de gérer les collisions entre les différentes entités du jeu. La fonction commence par cloner l’état du monde afin d’éviter toute modification directe. Elle récupère ensuite les entités actives et définit pour chacune une \texttt{hitbox} (zone de collision) adaptée à son type. Les collisions sont ensuite vérifiées selon trois cas : les projectiles du joueur contre les ennemis ou le boss, les projectiles ennemis contre le joueur, et les collisions directes entre le joueur et un ennemi ou le boss qui annoncent la fin de la partie par une défaite. Lorsqu'une collision est détectée, un message de type \texttt{collide} est envoyé aux entités concernées via leur \texttt{mailbox}, ce qui permet de déléguer la gestion des conséquences (comme la perte de points de vie ou la suppression de l'entité) à ces dernières. Ce mécanisme respecte le principe fondamental du modèle acteur, en assurant une communication exclusivement par échange de messages et en évitant tout accès direct à l’état des autres acteurs.
+
+
+
+
+
+
+\subsection{Système d'attente}
+Afin de permettre à certains acteurs de créer dynamiquement des nouveaux acteurs, et particulièrement dans notre projet le joueur lors du tir des projectiles, le \texttt{runtime} a été adapté pour intégrer une gestion différée des entités créées. Cette logique s'inscrit pleinement dans le modèle acteur, où chaque entité agit de manière autonome et peut produire de nouveaux comportements ou entités. \\
+
+En effet, les projectiles des joueurs et des ennemis, qui sont eux-mêmes des acteurs, sont créés via une file d’attente \texttt{pendingActors} : ces projectiles n’entrent en jeu qu’au tick suivant, évitant ainsi de modifier la liste d’acteurs pendant qu’elle est en cours d’itération. Notre code organise cela proprement en stockant séparément les entités existantes et celles en attente d’insertion. À la fin de chaque tick, les nouveaux projectiles générés sont ajoutés dans des tableaux \texttt{pendingPlayerProj} et \texttt{pendingEnemiesProj}, qui seront pris en compte lors du tick suivant. Cette gestion différée assure une séparation claire entre l’itération courante et les ajouts dynamiques, tout en offrant une grande souplesse pour enrichir les mécaniques de jeu, comme le tir automatique du boss ou des ennemis.
+
+
+
+
+
+%\subsection{L'aspect fonctionnel}
+
+
+
+
+
+
+
+
+\section{Génération des niveaux}
+\label{sec:generation}
+
+Une fois que les acteurs interagissaient correctement entre eux et que l'affichage fonctionnait, nous nous sommes penchés sur la génération de plusieurs niveaux différents, ce qui nous a forcés à rajouter des éléments et à apporter quelques modifications à l'interface World. Ce sont ces ajouts que nous allons détailler dans la prochaine partie. \\
+
+Pour faire face à ces complications, nous avons essayé de créer une "interface" de niveaux à travers les changements apportés au World et aux fonctions extérieures rajoutées qui soit la plus générique possible, et la plus pratique pour rajouter autant de niveaux que voulu sans changer la structure du code.
+
+
+
+
+\subsection{Modifications à apporter au world}
+
+Lorsque l'on change de niveau, nous voulions que le comportement des ennemis change sur plusieurs aspects: leurs déplacements, leurs tirs, etc... Et ce, afin d'avoir un gameplay plus varié. Toutefois, cela implique que les fonctions du world changent en fonction du niveau, car à chaque tick, chaque message reçu doit être interprété par les ennemis de manière différente si on veut que ces derniers se comportent différement.\\
+
+Cependant, nous voulions un code flexible et nous voulions minimiser les modifications en cas de changement de niveau.\\
+
+Nous avons donc décidé d'appliquer les changements suivants sur le World : 
+
+\begin{itemize}
+
+\item La fonction de création du world a été généralisée, en rajoutant le niveau en paramètre afin de créer le bon world associé à chaque niveau.
+
+\item Afin de contenir l'information du niveau auquel on se trouve, nous avons ajouté une variable \texttt{level}.
+
+\item Nous avions aussi besoin d'une manière simple de passer au niveau d'après, une fonction \texttt{GoToNextLevel} qui appelle une fonction extérieure qui gère le placement des ennemis du niveau a donc été rajoutée.
+
+\item Le paramètre des messages de déplacement appelle une fonction extérieure qui les change selon le niveau afin de gérer les changements de mouvement des ennemis.
+
+\item La fonction qui envoie les messages aux ennemis au moment du tick à été adaptée pour permettre aux ennemis de tirer ou non en fonction du niveau.
+
+\end{itemize}
+
+
+
+
+De cette façon, on fait preuve d'une bonne abstraction en ce qui concerne les déplacements, la gestion du nombre d'ennemis et leurs placements sur le plateau de jeu. Tout est géré de manière extérieure. Si on veut rajouter un niveau en plus ou même modifier les paramètres d'un niveau, alors tout sera fait de manière externe, le code des fonctions lié aux composantes du world ne changera pas et \texttt{Create\_world} non plus. \\
+
+Nous allons maintenant nous pencher sur ces fonctions extérieures.
+
+\subsection{Fonction extérieure de gestion de niveau}
+
+Comme présenté précédemment, nous avions besoin de faire changer les paramètres du message "move" en fonction du niveau. Ce n'est pas très complexe à réaliser, sachant que le paramètre de move est de type position. On a donc juste créé une fonction \texttt{ParamsMoveLevel} qui prend le niveau en paramètre et renvoie le déplacement correct pour les ennemis.\\
+
+
+Il reste maintenant une partie très importante, qui était de pouvoir aussi modifier le nombre d'ennemis et leur placement en fonction du niveau, ainsi que de pouvoir passer d'un niveau à un autre.\\
+
+
+
+Mais nous avons conclu qu'il suffisait de placer les ennemis et simultanément de générer le World au niveau N avec une fonction, car dès lors, \texttt{GoToNextLevel} doit juste appeler cette fonction pour le niveau N + 1. De cette manière, on génère simplement le niveau d'après en créant le type Word et en plaçant les ennemis.\\
+
+Pour ce qui est de la création du World la fonction appelle tout simplement CreateWorld. Mais pour le placement des ennemis, une difficulté apparait, car ici "placer" les ennemis veut en fait dire donner leur position dans un buffer de terminalkit. Nous avons donc dû importer les variables du fichier d'affichage nécessaires pour pouvoir placer les ennemis correctement dans le buffer.\\
+
+On obtient finalement une fonction \textit{generate\_level} qui crée l'intégralité d'un niveau, donc à la fois le world et le bon placement des acteurs dans le buffer terminalkit pour un entier \texttt{level} en paramètres.
+
+
+
+
+\section{Retour en arrière}
+\label{sec:retour_en_arriere}
+
+Le retour en arrière est une fonctionnalité qui permet de revenir à des états précédents du jeu sans modifier son code source.
+
+
+
+
+\noindent Cette fonctionnalité repose sur une approche de programmation fonctionnelle qui crée de nouvelles instances de manière transactionnelle. En utilisant cette approche avec la possibilité de capturer des instantanés (ou snapshots), il devient possible de remonter le temps grâce à un menu illustré à la figure \ref{fig:snapshot_screenshot}.
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{snapshot13.png}
+    \caption{Menu de sélection d'un snapshot}
+    \label{fig:snapshot_screenshot}
+\end{figure}
+
+\subsection*{Implémentation de cette fonctionnalité}
+
+Pour implémenter le retour en arrière, nous avons créé un nouveau type, \texttt{GameState}, qui conserve des instantanés de la partie à intervalles réguliers, ainsi que des informations telles que le \texttt{World} et le \texttt{tick} actuel.
+
+
+
+
+\noindent Cette structure de données est manipulée par deux fonctions : \texttt{gameTick}, qui gère la sauvegarde des instantanés à intervalles réguliers, et \texttt{jumpTo}, qui permet de sélectionner un instantané parmi les sauvegardes disponibles.
+
+
+
+
+
+
+
+\section{Affichage}
+Une des particularités de ce projet est son interface graphique indispensable pour permettre au joueur de jouer au jeu. Comme proposé par le sujet, nous avons utilisé la bibliothèque \texttt{terminal-kit} pour construire notre interface visuelle. Celle-ci débute avec un menu déroulant qui permet de lancer le jeu, lire les instructions, ou fermer le programme (cf figure \ref{fig:affichage_menu}).\\ 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\textwidth]{menu.png}
+    \caption{Screenshot du menu.}
+    \label{fig:affichage_menu}
+\end{figure}
+Nous avons ensuite structuré l'affichage de notre jeu entre plusieurs \texttt{screen buffers} : un buffer global, un buffer pour le jeu, un buffer pour la bordure, un buffer pour les statistiques du jeu (cf figure \ref{fig:affichage_jeu}).\\
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{affichage_jeu.png}
+    \caption{Screenshot du niveau 0.}
+    \label{fig:affichage_jeu}
+\end{figure}
+Pour augmenter la jouabilité de notre projet, nous avons ajouté des caractéristiques telles que le score en temps réel, le meilleur score, les points de vie et la barre de vie totale ainsi qu'une jauge de munitions qui diminue au fur et à mesure des tirs du joueur et qui se recharge automatiquement.\\
+Aussi, grâce à la génération de niveaux (cf section \ref{sec:generation}), nous avons implémenté plusieurs niveaux, dont le niveau 3 final avec un combat de boss illustré par la figure \ref{fig:affichage_boss}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{affichage_boss.png}
+    \caption{Screenshot level 3.}
+    \label{fig:affichage_boss}
+\end{figure}
+\section{Tests de validation}
+On peut distinguer la partie test de notre projet en deux grandes parties:\\
+
+\begin{itemize}
+
+\item Dans un premier temps, afin de valider la fonctionnalité de nos interfaces (actor, world...) et des fonctions qui leur sont associées individuellement, nous avons procédé à des tests classiques. Nous avons implémenté un fichier test par fichier source avec une structure classique utilisant la fonction \texttt{expect} et ses extensions.
+
+\item Dans un second temps, lorsque nous avons commencé à combiner tout le code, avec l'affichage compris, nous avons directement testé avec le jeu en lui-même. Car même si usuellement l'affichage pur n'est pas un test fiable ni même consistant, il ne s'agissait pas d'avoir un affichage simple, mais de pouvoir voir en temps réel, grâce à l'affichage, si lors de l'exécution des commandes clavier les acteurs se comportaient correctement.
+
+\end{itemize}
+
+Le fait d'avoir testé avec le jeu directement nous a aussi permis de voir des disfonctionnements individuels qu'il était difficile de détecter sans tester l'ensemble du projet en même temps. Et d'améliorer en même temps l'ergonomie du jeu.
+
+
+\section{Problèmes rencontrés}
+
+Les principales difficultés que nous avons rencontrées furent lors de la connexion entre le code que l'on pourrait assimiler à du "backend" et l'affichage.\\
+
+En effet, TypeScript évite toutes les erreurs de type, fuites de mémoire ou même erreurs de segmentation comme nous avons pu en avoir en C, ce qui évite déjà une grande partie des problèmes purement techniques, et nos difficultés étaient plus portées sur la liaison des composants entre eux.\\
+
+Une des difficultés générales de la liaison avec l'affichage était liée aux variables utilisées par Terminal Kit pour placer les acteurs dans le terminal, ce qui nous a forcés à exporter certaines de ces variables dans d'autres fichiers, notamment pour ce qui était du placement initial du joueur et des ennemis.\\
+
+
+De plus, Terminal Kit est une bibliothèque d'affichage qui affiche de manière "dynamique", dans le sens où elle permet d'afficher en temps réel les changements du jeu et de manière interactive avec le clavier. Ceci dit, si l'on veut afficher correctement ce qui se passe, on doit alors lier une partie des fonctions dites "back-end" dans l'affichage.\\
+
+
+Pour cette raison, nous avons décidé de faire la boucle de jeu directement dans le fichier d'affichage, ce qui nous permet de rester quand même modulaire vis-à-vis du reste du code individuellement, mais de lier tout le backend avec l'affichage facilement et de pouvoir facilement modifier le comportement du jeu simultanément avec l'affichage.
+
+
+\section{Outils}
+\subsection{Typescript}
+    Typescript nous a permis de structurer notre code de manière plus rigoureuse grâce à la définition explicite des types pour les variables, les fonctions et les objets. Cette approche a considérablement réduit le risque d’erreurs liées à des incohérences de types, notamment lors de la manipulation de structures complexes comme les acteurs ou le monde du jeu. En résumé, c'était un atout majeur pour garantir la robustesse, la clarté et l’évolutivité de notre projet.
+
+\subsection{Jest}
+    Jest est un framework de test connu au sein de l’écosystème javascript pour sa simplicité ainsi que ses nombreuses fonctionnalités. Le sujet du projet encourage fortement son utilisation et une configuration minimale (mais fonctionnelle) est fournie initialement dans le dépôt. Nous avons donc choisi d’en tirer parti pour nos tests. \\
+
+    Dans un premier temps, nous avons écrit des tests unitaires sur des fonctions associées à des structures de données. Nous avons par la suite complété notre suite de tests par des tests d’intégration, utilisant la quasi-totalité de la logique du jeu et vérifiant des valeurs plus haut niveau.
+
+\subsection{Makefile}
+        Pour ce projet, notre Makefile est assez concis et nous permet de faire plusieurs choses : 
+
+\begin{itemize}
+
+\item \texttt{build} pour compiler l'ensemble du projet à l'aide de \texttt{tsc}.             
+
+\item \texttt{eslint} pour lancer l'analyse statique du code.
+
+\item \texttt{test} pour lancer l'ensemble des tests du projet à l'aide de \texttt{jest}.
+
+\item \texttt{run} pour compiler et exécuter le jeu.
+
+\item \texttt{watch} pour compiler instantanément le jeu en mode \texttt{watch}.
+
+\item \texttt{clean} pour nettoyer les fichiers de compilation.
+\end{itemize}
+
+
+
+
+\subsection{Eslint}
+    Eslint a joué un rôle essentiel dans notre projet en assurant la qualité et l’homogénéité du code Typescript. Le fichier de configuration déjà présent sur le dépôt nous a permis de détecter rapidement les erreurs potentielles, les incohérences de style et les mauvaises pratiques, facilitant ainsi la relecture et la maintenance du code. Ceci, a contribué à maintenir un code propre et conforme aux standards de l’équipe tout au long du développement. En revanche, nous admettons avoir utilisé l'option "--fix" pour corriger les erreurs possiblement corrigeables par l'outil eslint.    
+
+\section{Conclusion}
+
+Ce projet de programmation nous a permis d’explorer en profondeur le paradigme du modèle acteur, en l’appliquant à la conception d’un jeu inspiré de \texttt{Space Invaders}. Nous avons relevé de nombreux défis, tant sur le plan de l’architecture logicielle que sur celui de l’implémentation concrète en Typescript. L’organisation du code autour d’acteurs autonomes, la gestion transactionnelle de l’état du jeu, la génération dynamique des niveaux et l’intégration d’une interface graphique en terminal ont été autant d’occasions de mettre en pratique des concepts avancés de programmation fonctionnelle et modulaire.
+
+Au-delà de l’aspect technique, ce projet nous a également appris à collaborer efficacement en équipe, à structurer notre travail et à documenter nos choix de conception. L’utilisation d’outils modernes comme Typescript, Jest, Eslint et Makefile a renforcé la robustesse et la maintenabilité de notre code.
+
+En définitive, nous sommes fiers du résultat obtenu : un jeu complet, modulaire, extensible et doté de fonctionnalités avancées telles que le retour en arrière et la gestion multi-niveaux. Ce projet constitue une expérience formatrice et enrichissante, qui nous a permis de consolider nos compétences en développement logiciel et de mieux appréhender les enjeux de la programmation fonctionnelle.
+
+\end{document}
