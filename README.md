@@ -1,35 +1,39 @@
 # Acting Shooting Star
 
-La page du sujet :
+Jeu de type Space Invaders implémenté en TypeScript, basé sur le **modèle acteur**.
 
-<https://www.labri.fr/perso/renault/working/teaching/projets/2024-25-S6-Js-Actors.php>
+## Présentation
 
-La page du projet sur thor :
+Le joueur contrôle un vaisseau qui doit éliminer des vagues d'ennemis avant d'être détruit.
+Toutes les entités (joueur, ennemis, projectiles) sont des **acteurs** qui communiquent
+exclusivement par messages asynchrones, conformément aux principes de la programmation fonctionnelle.
 
-<https://thor.enseirb-matmeca.fr/ruby/projects/1395>
+**Règles :**
+- 3 vies pour terminer tous les niveaux
+- Déplacement horizontal + tirs lasers (munitions rechargeables)
+- Une vie perdue si les ennemis atteignent la ligne du joueur ou après 4 tirs encaissés
+- Victoire en éliminant tous les ennemis sur chaque niveau
 
+## Structure du projet
 
-## Prerequisites
-
-Notre jeu a été pensé pour jouer avec un rafraichissement du clavier plus élevé
-
-```bash
-xset r rate 250 50 &
+```
+src/     # Code source (actors, runtime, affichage, position, message)
+test/    # Tests unitaires
 ```
 
-Et il faut installer une police d'écriture [sur ce site ](https://www.nerdfonts.com/) pour cela
-il faut faire les commandes suivantes:
-
-**Exemple d'installation pour la police d'écriture Roboto**
+## Installation & lancement
 
 ```bash
-mkdir -p ~/.local/share/fonts
-cd ~/.local/share/fonts
-wget https://github.com/ryanoasis/nerd-fonts/releases/download/v3.3.0/RobotoMono.zip 
-unzip RobotoMono.zip
-rm RobotoMono.zip
-fc-cache -fv
+npm install   # Installer les dépendances
+make          # Compiler et lancer le jeu
+make test     # Lancer les tests
 ```
 
-Si les caractères unicode ne s'affichent toujours pas lors du gameOver ou durant l'affichage du jeu, 
-il faut s'en doute activer cette police d'écriture dans les fichiers configurations du terminal courant.
+> Pour un meilleur affichage, installer une [Nerd Font](https://www.nerdfonts.com/) dans le terminal.
+
+## Technologies
+
+- Langage : TypeScript
+- Affichage terminal : terminal-kit
+- Tests : Jest
+- Architecture : Modèle acteur (programmation fonctionnelle)

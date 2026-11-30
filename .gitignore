@@ -3,3 +3,10 @@ dist/
 node_modules/
 coverage/
 package-lock.json
+*.aux
+*.log
+*.out
+*.toc
+main.pdf
+rapport/tmp.tex
+rapport/rapp_java.pdf
